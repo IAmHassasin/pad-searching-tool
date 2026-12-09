@@ -164,6 +164,7 @@ export function MonsterDetailPanel({
       changeTargetLoadingId={changeTargetLoadingId}
       revertTargetIds={revertTargetIds}
       compact={sidebar && !showFullArt}
+      singleLineName={sidebar}
       copyImageButton
     />
   );

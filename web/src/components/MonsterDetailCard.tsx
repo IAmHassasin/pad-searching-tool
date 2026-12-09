@@ -94,6 +94,8 @@ type Props = {
   revertTargetIds?: number[];
   /** Mobile sidebar: hide hero art, tighter layout. */
   compact?: boolean;
+  /** Keep the name on one line, cut with an ellipsis (mobile sidebar). */
+  singleLineName?: boolean;
   /** Override full art URL (blob / data). */
   artSrc?: string | null;
   /** Override icon URL (blob / data). */
@@ -346,6 +348,7 @@ export function MonsterDetailCard({
   changeTargetLoadingId = null,
   revertTargetIds = [],
   compact = false,
+  singleLineName = false,
   artSrc = null,
   iconSrc = null,
   showAttributes = false,
@@ -471,7 +474,9 @@ export function MonsterDetailCard({
             <div className="flex items-start gap-2">
               <h3
                 title={displayName}
-                className={`min-w-0 flex-1 wrap-anywhere break-words font-bold leading-snug text-white ${compact ? "text-xs" : "text-sm"}`}
+                className={`min-w-0 flex-1 font-bold leading-snug text-white ${
+                  singleLineName ? "truncate" : "wrap-anywhere break-words"
+                } ${compact ? "text-xs" : "text-sm"}`}
               >
                 {displayName}
               </h3>

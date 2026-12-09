@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useMonsterNameTranslation } from "../hooks/useLiveMonsterNames";
 import { useTruncatedTitle } from "../hooks/useTruncatedTitle";
 import type { AwkModifierSettings } from "../lib/awakening-stat-modifier";
@@ -23,11 +23,8 @@ import type {
 } from "../types";
 import { MonsterDetailPanel } from "./MonsterDetailPanel";
 import { ModernOnlySearchHint } from "./ModernOnlySearchHint";
-import {
-  MOBILE_FAB_BOTTOM_CLASS,
-  MobileSheet,
-  SheetIconButton,
-} from "./MobileSheet";
+import { MobileSheet, SheetIconButton } from "./MobileSheet";
+import { useMobileNavAction } from "./MobileNavAction";
 import { ResultIdScopeSwitcher } from "./ResultIdScopeSwitcher";
 import { ResultsDisplayControls } from "./ResultsDisplayControls";
 import { ResultsList, type TeamDraftPanelProps } from "./ResultsList";
@@ -127,6 +124,78 @@ function SlidersIcon({ className }: { className?: string }) {
       <circle cx="10.5" cy="8" r="1.4" fill="var(--color-surface)" />
       <circle cx="6.5" cy="11.5" r="1.4" fill="var(--color-surface)" />
     </svg>
+  );
+}
+
+/** Module-level so the bottom-nav registration keeps a stable icon. */
+const FILTERS_NAV_ICON = <SlidersIcon className="h-5 w-5" />;
+
+/** Same `pad.panel.*.collapsed` scheme as the desktop side panels. */
+const FILTERS_COLLAPSED_KEY = "pad.panel.mobile-search-filters.collapsed";
+
+function readFiltersCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(FILTERS_COLLAPSED_KEY) === "1";
+  } catch {
+    // localStorage unavailable (private mode, etc.) — start expanded.
+    return false;
+  }
+}
+
+function writeFiltersCollapsed(collapsed: boolean): void {
+  try {
+    window.localStorage.setItem(FILTERS_COLLAPSED_KEY, collapsed ? "1" : "0");
+  } catch {
+    // localStorage unavailable — collapsing still works, just not persisted.
+  }
+}
+
+/**
+ * Leading button of the results status row: hides / shows the search box,
+ * quick chips and card-content tabs above it. A dot flags hidden active input.
+ */
+function FiltersCollapseToggle({
+  collapsed,
+  hasHiddenInput,
+  controlsId,
+  onToggle,
+}: {
+  collapsed: boolean;
+  hasHiddenInput: boolean;
+  controlsId: string;
+  onToggle: () => void;
+}) {
+  const label = collapsed ? "Show search and filters" : "Hide search and filters";
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={!collapsed}
+      aria-controls={controlsId}
+      aria-label={label}
+      title={label}
+      className="pressable relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-inset)] text-[var(--color-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-fg-strong)]"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={`h-3.5 w-3.5 transition-transform ${collapsed ? "rotate-180" : ""}`}
+        aria-hidden
+      >
+        <path d="m4 10 4-4 4 4" />
+      </svg>
+      {hasHiddenInput && (
+        <span
+          aria-hidden
+          className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[var(--color-accent)] shadow-[var(--shadow-glow)]"
+        />
+      )}
+    </button>
   );
 }
 
@@ -429,10 +498,10 @@ function MobileDetailPanel({
 }
 
 /**
- * Floating "Filters (n active)" button + the Leader / Active / Awakenings /
- * Text sheet (same content the former 4-button dock opened).
+ * Leader / Active / Awakenings / Text filter sheet, opened from the
+ * "Filters" item (with active-count badge) it registers in MobileBottomNav.
  */
-function MobileSkillFilterFab({
+function MobileSkillFilterSheet({
   monsterFilters,
   onMonsterFiltersChange,
   skillFilters,
@@ -444,7 +513,6 @@ function MobileSkillFilterFab({
   effectFamilies,
   matchCount,
   loading,
-  hidden,
 }: {
   monsterFilters: MonsterFilters;
   onMonsterFiltersChange: (next: MonsterFilters) => void;
@@ -457,8 +525,6 @@ function MobileSkillFilterFab({
   effectFamilies: EffectFamilyDef[] | undefined;
   matchCount: number;
   loading: boolean;
-  /** Another sheet is open — keep the FAB out of the way. */
-  hidden: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<SkillSheetMode>("leader_skill");
@@ -491,6 +557,15 @@ function MobileSkillFilterFab({
   };
   const totalActive =
     counts.leader_skill + counts.active_skill + counts.awakening + counts.by_text;
+
+  useMobileNavAction({
+    label: "Filters",
+    ariaLabel: `Filters${totalActive > 0 ? ` (${totalActive} active)` : ""}`,
+    badge: totalActive,
+    expanded: open,
+    icon: FILTERS_NAV_ICON,
+    onClick: () => setOpen(true),
+  });
 
   const resetMode = (target: SkillSheetMode) => {
     switch (target) {
@@ -684,29 +759,6 @@ function MobileSkillFilterFab({
         )}
       </MobileSheet>
 
-      {!open && !hidden && (
-        <div className={`pointer-events-none fixed right-3 z-30 ${MOBILE_FAB_BOTTOM_CLASS}`}>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            className={`glass-bar pressable pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold shadow-[var(--shadow-float)] ${
-              totalActive > 0
-                ? "border-[var(--color-accent)]/60 text-[var(--color-accent-strong)]"
-                : "border-white/10 text-[var(--color-fg-strong)]"
-            }`}
-          >
-            <SlidersIcon className="h-4 w-4" />
-            <span>
-              Filters
-              {totalActive > 0 && (
-                <span className="font-mono tabular-nums"> ({totalActive} active)</span>
-              )}
-            </span>
-          </button>
-        </div>
-      )}
     </>
   );
 }
@@ -744,16 +796,35 @@ export function MobileWebviewLayout({
   onMonsterSheetChange,
 }: Props) {
   const [detailCollapsed, setDetailCollapsed] = useState(false);
+  const [filtersCollapsed, setFiltersCollapsed] = useState(readFiltersCollapsed);
+  const filtersRegionId = useId();
   const showDetail = selected != null;
+  const hasHiddenFilterInput =
+    filtersCollapsed &&
+    (monsterFilters.idQuery.trim() !== "" ||
+      countMonsterChipFilters(monsterFilters) > 0);
 
   const handleSelect = (row: MonsterRecord | null) => {
     onSelect(row);
     if (row) setDetailCollapsed(false);
   };
 
+  const toggleFiltersCollapsed = () => {
+    const next = !filtersCollapsed;
+    setFiltersCollapsed(next);
+    writeFiltersCollapsed(next);
+  };
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <section className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+      {/* Collapsed via `hidden` (not unmounted) so the toggle's aria-controls
+          always points at an element in the DOM. */}
+      <section
+        id={filtersRegionId}
+        aria-label="Search and filters"
+        hidden={filtersCollapsed}
+        className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-surface)] pb-2"
+      >
         <div className="px-3 pt-2 pb-2">
           <MonsterIdSearchInput
             filters={monsterFilters}
@@ -761,15 +832,21 @@ export function MobileWebviewLayout({
           />
         </div>
         <MobileQuickChipRow filters={monsterFilters} onOpen={onMonsterSheetChange} />
+        <MobileDisplayTabs
+          sections={displaySections}
+          onChange={onDisplaySectionsChange}
+        />
       </section>
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <header className="shrink-0 space-y-1.5 border-b border-[var(--color-border)] bg-[var(--color-surface)] pt-2 pb-1.5">
-          <MobileDisplayTabs
-            sections={displaySections}
-            onChange={onDisplaySectionsChange}
+        <header className="flex shrink-0 items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5">
+          <FiltersCollapseToggle
+            collapsed={filtersCollapsed}
+            hasHiddenInput={hasHiddenFilterInput}
+            controlsId={filtersRegionId}
+            onToggle={toggleFiltersCollapsed}
           />
-          <div className="flex flex-nowrap items-center justify-between gap-2 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-between gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <p
               className="shrink-0 font-mono text-[10px] tabular-nums text-[var(--color-muted)]"
               aria-live="polite"
@@ -865,7 +942,7 @@ export function MobileWebviewLayout({
         loading={loading}
       />
 
-      <MobileSkillFilterFab
+      <MobileSkillFilterSheet
         monsterFilters={monsterFilters}
         onMonsterFiltersChange={onMonsterFiltersChange}
         skillFilters={skillFilters}
@@ -877,7 +954,6 @@ export function MobileWebviewLayout({
         effectFamilies={effectFamilies}
         matchCount={rows.length}
         loading={loading}
-        hidden={monsterSheet != null}
       />
     </div>
   );
