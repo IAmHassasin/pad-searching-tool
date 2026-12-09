@@ -1,5 +1,10 @@
+import { useRef, type FocusEvent, type MouseEvent } from "react";
 import { EffectFilterSpriteIcon } from "../EffectFilterSpriteIcon";
 import { hasEffectFilterIcon } from "../../lib/effect-filter-sprite";
+import {
+  applyCooldownInput,
+  cooldownFilterHint,
+} from "../../lib/cooldown-filter";
 import {
   EMPTY_EFFECT_VALUE_RANGE,
   activeLoopCopies,
@@ -44,6 +49,38 @@ function setRange(
   return { ...filters, ranges };
 }
 
+function selectIfFocused(input: HTMLInputElement) {
+  if (document.activeElement === input) input.select();
+}
+
+/**
+ * Input handlers that select the value on focus so typing replaces it.
+ * WebKit and Android WebView collapse a selection made in the focus event when
+ * the focusing tap / click ends, so it is selected again after that click's
+ * mouseup has run. The mouseup itself is never cancelled: number spinners stop
+ * repeating in its default action.
+ */
+function useSelectOnFocus(enabled: boolean) {
+  const focusedByPointer = useRef(false);
+  if (!enabled) return {};
+  return {
+    onMouseDown: (e: MouseEvent<HTMLInputElement>) => {
+      focusedByPointer.current = document.activeElement !== e.currentTarget;
+    },
+    onFocus: (e: FocusEvent<HTMLInputElement>) => {
+      const input = e.currentTarget;
+      input.select();
+      requestAnimationFrame(() => selectIfFocused(input));
+    },
+    onMouseUp: (e: MouseEvent<HTMLInputElement>) => {
+      if (!focusedByPointer.current) return;
+      focusedByPointer.current = false;
+      const input = e.currentTarget;
+      window.setTimeout(() => selectIfFocused(input), 0);
+    },
+  };
+}
+
 function BoundInput({
   label,
   value,
@@ -51,6 +88,7 @@ function BoundInput({
   placeholder,
   onChange,
   compact,
+  selectOnFocus = false,
 }: {
   label: string;
   value: number | null;
@@ -58,7 +96,10 @@ function BoundInput({
   placeholder?: string;
   onChange: (v: number | null) => void;
   compact: boolean;
+  /** Select the value on focus so typing replaces it (e.g. a pre-filled bound). */
+  selectOnFocus?: boolean;
 }) {
+  const selectHandlers = useSelectOnFocus(selectOnFocus);
   return (
     <label
       className={`flex min-w-0 flex-1 flex-col gap-0.5 font-mono font-semibold uppercase tracking-wide text-[var(--color-faint)] ${
@@ -75,6 +116,7 @@ function BoundInput({
           compact ? "py-0.5 text-[11px]" : "py-1 text-xs"
         }`}
         value={value ?? ""}
+        {...selectHandlers}
         onChange={(e) => {
           const raw = e.target.value;
           if (raw === "") {
@@ -100,6 +142,7 @@ function RangeRow({
   maxPlaceholder,
   onChange,
   compact,
+  selectOnFocus = false,
 }: {
   label: string;
   unit: string;
@@ -110,6 +153,7 @@ function RangeRow({
   maxPlaceholder?: string;
   onChange: (patch: { min?: number | null; max?: number | null }) => void;
   compact: boolean;
+  selectOnFocus?: boolean;
 }) {
   return (
     <div className="flex items-end gap-1.5">
@@ -126,6 +170,7 @@ function RangeRow({
         step={step}
         placeholder={minPlaceholder}
         compact={compact}
+        selectOnFocus={selectOnFocus}
         onChange={(v) => onChange({ min: v })}
       />
       <span
@@ -140,13 +185,19 @@ function RangeRow({
         step={step}
         placeholder={maxPlaceholder}
         compact={compact}
+        selectOnFocus={selectOnFocus}
         onChange={(v) => onChange({ max: v })}
       />
     </div>
   );
 }
 
-/** Active skill CD at max skill level. One bound alone filters "equals". */
+/**
+ * Active skill CD at max skill level (rules in lib/cooldown-filter): typing a
+ * max pre-fills min with 1, min alone is ignored, min = max is an exact CD,
+ * min above max is not applied. Focus selects the value so typing over the
+ * pre-filled 1 replaces it instead of appending ("15").
+ */
 export function ActiveSkillCooldownField({
   filters,
   onChange,
@@ -156,8 +207,6 @@ export function ActiveSkillCooldownField({
   onChange: (next: SkillFilters) => void;
   compact?: boolean;
 }) {
-  const single =
-    (filters.activeCdMin == null) !== (filters.activeCdMax == null);
   return (
     <div className="mb-3 rounded-lg border border-white/[0.06] bg-[var(--color-inset)]/50 p-1.5">
       <RangeRow
@@ -167,20 +216,19 @@ export function ActiveSkillCooldownField({
         max={filters.activeCdMax}
         step={1}
         compact={compact}
-        onChange={(patch) =>
-          onChange({
-            ...filters,
-            ...(patch.min !== undefined ? { activeCdMin: patch.min } : {}),
-            ...(patch.max !== undefined ? { activeCdMax: patch.max } : {}),
-          })
-        }
+        selectOnFocus
+        onChange={(patch) => {
+          const next = applyCooldownInput(
+            { min: filters.activeCdMin, max: filters.activeCdMax },
+            patch
+          );
+          onChange({ ...filters, activeCdMin: next.min, activeCdMax: next.max });
+        }}
       />
       <p
         className={`mt-1 text-[var(--color-faint)] ${compact ? "text-[8px]" : "text-[9px]"}`}
       >
-        {single
-          ? `Exactly ${filters.activeCdMin ?? filters.activeCdMax} turns at max skill level`
-          : "CD at max skill level · fill one side for an exact CD"}
+        {cooldownFilterHint(filters.activeCdMin, filters.activeCdMax)}
       </p>
     </div>
   );

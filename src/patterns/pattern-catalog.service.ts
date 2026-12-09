@@ -18,13 +18,11 @@ import {
 } from "./pattern-types";
 import { isSupplementActiveSkillTag } from "./supplement-pattern-tags";
 import { registerDataSourceRegexp } from "./register-sqlite-regexp";
-
-export function patternTagKey(tag: {
-  tag_id: number | null;
-  tag_name_en: string;
-}): string {
-  return tag.tag_id != null ? String(tag.tag_id) : tag.tag_name_en;
-}
+import {
+  patternTagKey,
+  tagOrClauseSql,
+  tagRegexPatterns,
+} from "./pattern-tag-sql";
 
 @Injectable()
 export class PatternCatalogService implements OnModuleInit {
@@ -121,14 +119,7 @@ export class PatternCatalogService implements OnModuleInit {
   }
 
   regexPatternsForTag(skillType: SkillType, tagKey: string): string[] {
-    const out: string[] = [];
-    for (const p of this.catalog) {
-      if (p.skill_type !== skillType) continue;
-      const key =
-        p.tag_id != null ? String(p.tag_id) : p.tag_name_en;
-      if (key === tagKey) out.push(p.regex_pattern);
-    }
-    return out;
+    return tagRegexPatterns(this.catalog, skillType, tagKey);
   }
 
   resolveSelections(
@@ -168,12 +159,10 @@ export class PatternCatalogService implements OnModuleInit {
     columnExpr: string,
     params: unknown[]
   ): string | null {
-    const patterns = this.regexPatternsForTag(skillType, tagKey);
-    if (!patterns.length) return null;
-    const parts = patterns.map((pat) => {
-      params.push(pat);
-      return `regexp(?, ${columnExpr}) = 1`;
-    });
-    return `(${parts.join(" OR ")})`;
+    return tagOrClauseSql(
+      this.regexPatternsForTag(skillType, tagKey),
+      columnExpr,
+      params
+    );
   }
 }

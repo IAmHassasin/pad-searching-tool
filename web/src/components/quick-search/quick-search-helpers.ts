@@ -1,4 +1,5 @@
 import type { MonsterFilters, SkillFilters } from "../../types.ts";
+import { effectiveCooldownRange, hasCooldownFilter } from "../../lib/cooldown-filter.ts";
 import { hasActiveMonsterFilters } from "../../lib/filters.ts";
 
 /**
@@ -12,8 +13,7 @@ export function hasAnyQuickSearchFilter(
   return (
     hasActiveMonsterFilters(monster) ||
     skill.selectedPatterns.length > 0 ||
-    skill.activeCdMin != null ||
-    skill.activeCdMax != null ||
+    hasCooldownFilter(skill.activeCdMin, skill.activeCdMax) ||
     skill.activeSkillText.trim().length > 0 ||
     skill.leaderSkillText.trim().length > 0
   );
@@ -39,7 +39,7 @@ export function quickSearchQueryKey(
     activeSkillText: skill.activeSkillText.trim(),
     leaderSkillText: skill.leaderSkillText.trim(),
     skillTextMode: skill.skillTextMode,
-    cd: [skill.activeCdMin, skill.activeCdMax],
+    cd: effectiveCooldownRange(skill.activeCdMin, skill.activeCdMax),
     patternMatch: skill.patternMatch,
     patterns: skill.selectedPatterns.map((p) => `${p.skillType}:${p.tagKey}`),
   });

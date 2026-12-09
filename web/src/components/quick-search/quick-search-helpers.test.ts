@@ -46,6 +46,23 @@ describe("quick search helpers", () => {
     );
   });
 
+  it("ignores a CD filter the search does not apply", () => {
+    const skill = (activeCdMin: number | null, activeCdMax: number | null) => ({
+      ...EMPTY_SKILL_FILTERS,
+      activeCdMin,
+      activeCdMax,
+    });
+    const empty = quickSearchQueryKey(EMPTY_MONSTER_FILTERS, EMPTY_SKILL_FILTERS);
+    assert.equal(quickSearchQueryKey(EMPTY_MONSTER_FILTERS, skill(6, null)), empty);
+    assert.equal(quickSearchQueryKey(EMPTY_MONSTER_FILTERS, skill(15, 8)), empty);
+    assert.equal(hasAnyQuickSearchFilter(EMPTY_MONSTER_FILTERS, skill(6, null)), false);
+    assert.equal(hasAnyQuickSearchFilter(EMPTY_MONSTER_FILTERS, skill(15, 8)), false);
+    assert.equal(
+      quickSearchQueryKey(EMPTY_MONSTER_FILTERS, skill(null, 8)),
+      quickSearchQueryKey(EMPTY_MONSTER_FILTERS, skill(1, 8))
+    );
+  });
+
   it("builds the same query key regardless of Set insertion order", () => {
     const a = { ...EMPTY_MONSTER_FILTERS, rarity: new Set([7, 5]) };
     const b = { ...EMPTY_MONSTER_FILTERS, rarity: new Set([5, 7]) };

@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /**
  * Height of the mobile bottom nav (MobileBottomNav) — every mobile overlay
- * that must clear it (sheets, FABs, launchers) offsets from this value.
+ * that must clear it (sheets, launchers) offsets from this value.
  * Tailwind needs the full class literal in source, so the offsets are
  * spelled out rather than computed.
  */

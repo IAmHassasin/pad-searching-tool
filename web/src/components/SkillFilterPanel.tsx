@@ -5,6 +5,7 @@ import type {
   SkillFilters,
 } from "../types";
 import { countAdvancedEffectFilters } from "../types";
+import { hasCooldownFilter } from "../lib/cooldown-filter";
 import { useResizablePanel } from "../hooks/useResizablePanel";
 import { ResizableSidePanel } from "./ResizableSidePanel";
 import {
@@ -104,7 +105,7 @@ export function SkillFilterPanel({
                 iconOnly={!filters.activeSkillAdvancedFilters}
                 showAdvancedToggle
                 extraActiveCount={
-                  (filters.activeCdMin != null || filters.activeCdMax != null
+                  (hasCooldownFilter(filters.activeCdMin, filters.activeCdMax)
                     ? 1
                     : 0) +
                   countAdvancedEffectFilters(advancedEffectFilters, "active_skill")

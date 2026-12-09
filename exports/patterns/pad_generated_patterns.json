@@ -962,7 +962,7 @@
         },
         {
             "example_matched_text": "For 2 turns, bypass att. absorb shield effects",
-            "regex_pattern": "bypass att\\. absorb(?: shield effects?)?",
+            "regex_pattern": "bypass (?:(?:damage|combo) absorb(?: shields?)?(?:, and |, | and ))*att\\. absorb\\b",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -970,7 +970,7 @@
         },
         {
             "example_matched_text": "For 2 turns, bypass damage absorb shield effects",
-            "regex_pattern": "(?:bypass |and )damage absorb shield effects?",
+            "regex_pattern": "bypass (?:(?:att\\.|combo) absorb(?: shields?)?(?:, and |, | and ))*damage absorb\\b",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -978,7 +978,7 @@
         },
         {
             "example_matched_text": "For 1 turn, bypass combo absorb shield effects",
-            "regex_pattern": "(?:bypass |and )combo absorb shield effects?",
+            "regex_pattern": "bypass (?:(?:att\\.|damage) absorb(?: shields?)?(?:, and |, | and ))*combo absorb\\b",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,

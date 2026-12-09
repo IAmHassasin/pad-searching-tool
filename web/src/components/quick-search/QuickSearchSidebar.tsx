@@ -9,6 +9,7 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { MonsterNameTranslationProvider } from "../../hooks/useLiveMonsterNames";
 import { useMobileWebview } from "../../hooks/useMobileWebview";
 import { useResizablePanel } from "../../hooks/useResizablePanel";
+import { hasCooldownFilter } from "../../lib/cooldown-filter";
 import { monsterRowId } from "../../lib/filters";
 import type { MonsterRecord } from "../../types";
 import { MonsterAwakeningFilter } from "../filters/awakening-filter-shared";
@@ -101,8 +102,7 @@ function SidebarContent({ onClose }: { onClose: () => void }) {
     qs.pick(monsterRowId(row));
   };
 
-  const hasCd =
-    skillFilters.activeCdMin != null || skillFilters.activeCdMax != null;
+  const hasCd = hasCooldownFilter(skillFilters.activeCdMin, skillFilters.activeCdMax);
 
   return (
     <div className="flex h-full min-w-0 flex-col overflow-hidden">

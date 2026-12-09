@@ -12,6 +12,7 @@ import type { ResultIdScope } from "../lib/result-id-scope";
 import { listedMonsterId } from "../lib/result-id-scope";
 import type { ResultQuickFilter } from "../lib/result-quick-filter";
 import type { ResultSortOption } from "../lib/results-sort";
+import { hasCooldownFilter } from "../lib/cooldown-filter";
 import { countAdvancedEffectFilters } from "../types";
 import type {
   AdvancedEffectFilters,
@@ -165,7 +166,10 @@ function FiltersCollapseToggle({
   controlsId: string;
   onToggle: () => void;
 }) {
-  const label = collapsed ? "Show search and filters" : "Hide search and filters";
+  // The dot is decorative; the label carries the same "active input" state.
+  const label = `${collapsed ? "Show" : "Hide"} search and filters${
+    hasHiddenInput ? " (filters active)" : ""
+  }`;
   return (
     <button
       type="button"
@@ -530,8 +534,7 @@ function MobileSkillFilterSheet({
   const [mode, setMode] = useState<SkillSheetMode>("leader_skill");
   const closeSheet = () => setOpen(false);
 
-  const hasCd =
-    skillFilters.activeCdMin != null || skillFilters.activeCdMax != null;
+  const hasCd = hasCooldownFilter(skillFilters.activeCdMin, skillFilters.activeCdMax);
   const counts: Record<SkillSheetMode, number> = {
     leader_skill:
       skillFilters.selectedPatterns.filter(

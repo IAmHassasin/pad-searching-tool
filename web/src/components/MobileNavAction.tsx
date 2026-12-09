@@ -1,7 +1,7 @@
 import {
   createContext,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -60,7 +60,9 @@ export function useMobileNavAction(action: MobileNavAction): void {
   onClickRef.current = action.onClick;
   const { label, ariaLabel, badge, expanded, icon } = action;
 
-  useEffect(() => {
+  // Layout effect: the nav re-renders with the action before the first paint,
+  // so it never flashes without the page's button.
+  useLayoutEffect(() => {
     if (!setAction) return;
     setAction({
       label,
@@ -72,7 +74,9 @@ export function useMobileNavAction(action: MobileNavAction): void {
     });
   }, [setAction, label, ariaLabel, badge, expanded, icon]);
 
-  useEffect(() => {
+  // Also a layout effect: when one page replaces another in a single commit,
+  // the old page's cleanup must run before the new page registers.
+  useLayoutEffect(() => {
     if (!setAction) return;
     return () => setAction(null);
   }, [setAction]);

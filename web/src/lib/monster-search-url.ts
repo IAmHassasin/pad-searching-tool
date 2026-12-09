@@ -8,6 +8,7 @@ import {
   type SelectedPatternTag,
   type SkillFilters,
 } from "../types.ts";
+import { cooldownBoundsFromShareLink, setCooldownParams } from "./cooldown-filter.ts";
 import { parseMonsterTypeIds } from "./monster-types.ts";
 
 /** Assist equipment awakening — search target for Resonate links. */
@@ -149,12 +150,16 @@ export function parseSkillFiltersFromSearch(
   const q = new URLSearchParams(search);
   const skillTextMode = q.get("skillTextMode");
   const patternMatch = q.get("patternMatch");
+  const cd = cooldownBoundsFromShareLink(
+    parseOptionalNumberParam(search, "activeCdMin"),
+    parseOptionalNumberParam(search, "activeCdMax")
+  );
   return {
     ...fallback,
     activeSkillText: parseStringParam(search, "activeSkillText"),
     leaderSkillText: parseStringParam(search, "leaderSkillText"),
-    activeCdMin: parseOptionalNumberParam(search, "activeCdMin"),
-    activeCdMax: parseOptionalNumberParam(search, "activeCdMax"),
+    activeCdMin: cd.min,
+    activeCdMax: cd.max,
     skillTextMode:
       skillTextMode === "active" || skillTextMode === "leader"
         ? skillTextMode
@@ -250,12 +255,7 @@ export function buildSearchParamsFromFilters(
   if (skillFilters.leaderSkillText.trim()) {
     q.set("leaderSkillText", skillFilters.leaderSkillText.trim());
   }
-  if (skillFilters.activeCdMin != null) {
-    q.set("activeCdMin", String(skillFilters.activeCdMin));
-  }
-  if (skillFilters.activeCdMax != null) {
-    q.set("activeCdMax", String(skillFilters.activeCdMax));
-  }
+  setCooldownParams(q, skillFilters.activeCdMin, skillFilters.activeCdMax);
 
   if (advancedEffectFilters) {
     const effect = serializeAdvancedEffectFilters(advancedEffectFilters);
