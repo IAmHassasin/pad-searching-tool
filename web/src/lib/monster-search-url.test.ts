@@ -4,6 +4,7 @@ import {
   buildAssistResonanceSearchUrl,
   buildSearchParamsFromFilters,
   parseMonsterFiltersFromSearch,
+  parseSkillFiltersFromSearch,
 } from "./monster-search-url.ts";
 import { EMPTY_MONSTER_FILTERS, EMPTY_SKILL_FILTERS } from "../types.ts";
 
@@ -82,5 +83,42 @@ describe("stats range removal", () => {
     );
     const filters = parseMonsterFiltersFromSearch(`?${q}`, EMPTY_MONSTER_FILTERS);
     assert.equal(filters.idQuery, "Flame");
+  });
+});
+
+describe("active CD share params", () => {
+  const cdParams = (activeCdMin: number | null, activeCdMax: number | null) =>
+    buildSearchParamsFromFilters(EMPTY_MONSTER_FILTERS, {
+      ...EMPTY_SKILL_FILTERS,
+      activeCdMin,
+      activeCdMax,
+    });
+
+  it("shares the applied range and reads it back", () => {
+    const q = cdParams(null, 8);
+    assert.equal(q.get("activeCdMin"), "1");
+    assert.equal(q.get("activeCdMax"), "8");
+    const skill = parseSkillFiltersFromSearch(`?${q}`, EMPTY_SKILL_FILTERS);
+    assert.equal(skill.activeCdMin, 1);
+    assert.equal(skill.activeCdMax, 8);
+  });
+
+  it("leaves out a CD filter the search ignores", () => {
+    for (const [min, max] of [[6, null], [15, 8]] as const) {
+      const q = cdParams(min, max);
+      assert.equal(q.has("activeCdMin"), false, `${min}-${max}`);
+      assert.equal(q.has("activeCdMax"), false, `${min}-${max}`);
+    }
+  });
+});
+
+describe("legacy active CD share links", () => {
+  it("keeps the exact-CD meaning of a link with one CD bound", () => {
+    const maxOnly = parseSkillFiltersFromSearch("?activeCdMax=8", EMPTY_SKILL_FILTERS);
+    assert.equal(maxOnly.activeCdMin, 8);
+    assert.equal(maxOnly.activeCdMax, 8);
+    const minOnly = parseSkillFiltersFromSearch("?activeCdMin=6", EMPTY_SKILL_FILTERS);
+    assert.equal(minOnly.activeCdMin, 6);
+    assert.equal(minOnly.activeCdMax, 6);
   });
 });

@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
+import { joinEffectClauses } from "../patterns/effect-filter-sql.ts";
 import type { EffectValueFamiliesFile } from "../patterns/effect-value-types.ts";
+import { tagOrClauseSql, tagRegexPatterns } from "../patterns/pattern-tag-sql.ts";
+import type { PatternsCatalogFile } from "../patterns/pattern-types.ts";
 import {
   effectClauseTurns,
   effectLoopMatch,
@@ -90,16 +93,34 @@ describe("skill text terms", () => {
 });
 
 describe("active skill cooldown", () => {
-  it("uses a range with both bounds and equality with one", () => {
-    const db = memoryDb();
-    const run = (min: number | null, max: number | null) => {
-      const params: unknown[] = [];
-      const where = cooldownSql(min, max, "cd", params);
-      return where ? ids(db, where, params) : null;
-    };
+  const db = memoryDb();
+  // Below the lowest real CD: a max-only filter starts at 1, not at 0 / NULL.
+  db.prepare("INSERT INTO s VALUES (?, ?, ?)").run(5, "", 0);
+  db.prepare("INSERT INTO s VALUES (?, ?, ?)").run(6, "", null);
+  const run = (min: number | null, max: number | null) => {
+    const params: unknown[] = [];
+    const where = cooldownSql(min, max, "cd", params);
+    return where ? ids(db, where, params) : null;
+  };
+
+  it("uses an inclusive range with both bounds", () => {
     assert.deepEqual(run(5, 8), [1, 2, 3]);
-    assert.deepEqual(run(8, null), [2, 3]);
-    assert.deepEqual(run(null, 12), [4]);
+    assert.deepEqual(run(6, 12), [2, 3, 4]);
+  });
+
+  it("matches the exact CD only when min equals max", () => {
+    assert.deepEqual(run(8, 8), [2, 3]);
+    assert.deepEqual(run(12, 12), [4]);
+  });
+
+  it("treats max alone as 1..max", () => {
+    assert.deepEqual(run(null, 8), [1, 2, 3]);
+    assert.deepEqual(run(null, 12), [1, 2, 3, 4]);
+    assert.deepEqual(run(null, 4), []);
+  });
+
+  it("ignores min alone and an empty pair", () => {
+    assert.equal(run(8, null), null);
     assert.equal(run(null, null), null);
   });
 });
@@ -212,6 +233,141 @@ describe("dadguide effect families", () => {
     db.close();
     assert.ok(expected.size > 0);
     assert.deepEqual(actual, expected);
+  });
+});
+
+describe("bypass absorb chips", () => {
+  const ATT = "bypass_att_absorb";
+  const DMG = "bypass_dmg_absorb";
+  const COMBO = "bypass_combo_absorb";
+  const TAGS = [ATT, DMG, COMBO];
+
+  const chipPatterns = (
+    JSON.parse(
+      readFileSync(
+        path.join(root, "exports/patterns/pad_generated_patterns.json"),
+        "utf8"
+      )
+    ) as PatternsCatalogFile
+  ).patterns;
+  const families = (
+    JSON.parse(
+      readFileSync(
+        path.join(root, "exports/patterns/effect_value_families.json"),
+        "utf8"
+      )
+    ) as EffectValueFamiliesFile
+  ).families;
+
+  // Chip search (regexp() in SQL) and the turn / loop filters read different files.
+  const chipRegexes = (tag: string) =>
+    tagRegexPatterns(chipPatterns, "active_skill", tag);
+  const familyRegexes = (tag: string) =>
+    families.find((f) => f.id === tag)?.matchers.map((m) => m.regex) ?? [];
+
+  const tagsIn = (text: string, regexesOf: (tag: string) => string[]) =>
+    TAGS.filter((tag) => regexesOf(tag).some((re) => new RegExp(re, "i").test(text)));
+
+  // Every list shape dadguide uses for these effects (survey of the live DB).
+  const LIST_CASES: [string, string[]][] = [
+    ["For 2 turns, bypass att. absorb shield effects", [ATT]],
+    ["For 2 turns, bypass damage absorb shield effects", [DMG]],
+    ["For 1 turn, bypass combo absorb shield effects", [COMBO]],
+    ["For 2 turns, bypass att. absorb and damage absorb shield effects", [ATT, DMG]],
+    ["For 1 turn, bypass att. absorb and combo absorb shield effects", [ATT, COMBO]],
+    ["For 2 turns, bypass damage absorb and combo absorb shield effects", [DMG, COMBO]],
+    [
+      "For 2 turns, bypass att. absorb, damage absorb, and combo absorb shield effects",
+      [ATT, DMG, COMBO],
+    ],
+    ["For 3 turns, bypass void damage shield effects", []],
+    // Not in today's DB: each item spelled out with its own "shield(s)".
+    ["For 2 turns, bypass att. absorb shield and damage absorb shield effects", [ATT, DMG]],
+    [
+      "For 2 turns, bypass att. absorb shields, damage absorb shields, and combo absorb shield effects",
+      [ATT, DMG, COMBO],
+    ],
+  ];
+
+  it("finds every item of a bypass list (chip search)", () => {
+    for (const tag of TAGS) assert.ok(chipRegexes(tag).length > 0, tag);
+    for (const [text, expected] of LIST_CASES) {
+      assert.deepEqual(tagsIn(text, chipRegexes), expected, text);
+    }
+  });
+
+  it("finds every item of a bypass list (turn / loop filters)", () => {
+    for (const tag of TAGS) assert.ok(familyRegexes(tag).length > 0, tag);
+    for (const [text, expected] of LIST_CASES) {
+      assert.deepEqual(tagsIn(text, familyRegexes), expected, text);
+    }
+  });
+
+  // Same clauses the search builds for the chips (PatternCatalogService.buildTagOrClause,
+  // a tag without patterns skipped, joined by joinEffectClauses) on the given column.
+  const allChipsWhere = (columnExpr: string, params: unknown[]) =>
+    joinEffectClauses(
+      TAGS.flatMap((tag) => tagOrClauseSql(chipRegexes(tag), columnExpr, params) ?? []),
+      "all"
+    );
+
+  it("matches all three chips together on 12517's random skill", () => {
+    const db = new Database(":memory:");
+    registerSqliteRegexp(db);
+    db.exec("CREATE TABLE s (id INTEGER PRIMARY KEY, txt TEXT)");
+    const insert = db.prepare("INSERT INTO s (id, txt) VALUES (?, ?)");
+    insert.run(
+      12517,
+      "Activate a random skill from the list: 1) For 2 turns, bypass att. absorb, damage absorb, and combo absorb shield effects; For 2 turns, change all enemies to Fire Att., 2) For 2 turns, bypass att. absorb, damage absorb, and combo absorb shield effects; For 2 turns, change all enemies to Water Att."
+    );
+    insert.run(1, "For 2 turns, bypass att. absorb and damage absorb shield effects");
+    insert.run(2, "For 1 turn, bypass combo absorb shield effects");
+    insert.run(3, "For 3 turns, bypass void damage shield effects");
+    const params: unknown[] = [];
+    const where = allChipsWhere("s.txt", params);
+    const ids = db
+      .prepare(`SELECT id FROM s WHERE ${where} ORDER BY id`)
+      .all(...params)
+      .map((r) => (r as { id: number }).id);
+    db.close();
+    assert.deepEqual(ids, [12517]);
+  });
+
+  const seedDb = path.join(root, "seed/dadguide.sqlite");
+  it(
+    "finds 12517 with all three chips in the seed DB",
+    {
+      skip:
+        existsSync(seedDb) && statSync(seedDb).isFile()
+          ? false
+          : "seed/dadguide.sqlite is not present",
+    },
+    () => {
+      const db = new Database(seedDb, { readonly: true, fileMustExist: true });
+      registerSqliteRegexp(db);
+      const params: unknown[] = [];
+      const where = allChipsWhere("a.desc_en", params);
+      const ids = db
+        .prepare(
+          `SELECT m.monster_id AS id FROM monsters m
+           JOIN active_skills a ON a.active_skill_id = m.active_skill_id
+           WHERE ${where}`
+        )
+        .all(...params)
+        .map((r) => (r as { id: number }).id);
+      db.close();
+      assert.ok(ids.includes(12517), `12517 missing from ${ids.length} matches`);
+    }
+  );
+
+  it("keeps the clause duration for a list item", () => {
+    const text =
+      "For 3 turns, bypass att. absorb, damage absorb, and combo absorb shield effects; For 1 turn, reduce damage taken by 35%";
+    for (const tag of TAGS) {
+      const [re] = familyRegexes(tag);
+      assert.equal(effectMatch(re, 0, text, null, null, 3, 3), 1, tag);
+      assert.equal(effectMatch(re, 0, text, null, null, 1, 1), 0, tag);
+    }
   });
 });
 

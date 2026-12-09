@@ -14,6 +14,7 @@ import { TeamBuildPage } from "./team-build/TeamBuildPage";
 import { TierMakerPage } from "./tier-maker/TierMakerPage";
 import { AppUpdateLaunch } from "./components/AppUpdateLaunch";
 import { MobileBottomNav } from "./components/MobileBottomNav";
+import { MobileNavActionProvider } from "./components/MobileNavAction";
 import { MOBILE_NAV_BOTTOM_PADDING_CLASS } from "./components/MobileSheet";
 import { useMobileWebview } from "./hooks/useMobileWebview";
 import { TranslatePage } from "./translate/TranslatePage";
@@ -32,18 +33,19 @@ const queryClient = new QueryClient({
  * Mobile view: every page gets the fixed bottom nav. The wrapper is the
  * scroll container (not the document) so its bottom padding lands after the
  * content of `min-h-full` pages, while `h-full` layouts (search, team
- * build) resolve against the padded box and end above the nav.
+ * build) resolve against the padded box and end above the nav. Pages add
+ * their own nav button through MobileNavActionProvider.
  */
 function MobileShell({ children }: { children: ReactNode }) {
   const isMobile = useMobileWebview();
   if (!isMobile) return <>{children}</>;
   return (
-    <>
+    <MobileNavActionProvider>
       <div className={`h-full overflow-y-auto ${MOBILE_NAV_BOTTOM_PADDING_CLASS}`}>
         {children}
       </div>
       <MobileBottomNav />
-    </>
+    </MobileNavActionProvider>
   );
 }
 

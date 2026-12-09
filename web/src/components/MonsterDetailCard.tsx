@@ -94,6 +94,8 @@ type Props = {
   revertTargetIds?: number[];
   /** Mobile sidebar: hide hero art, tighter layout. */
   compact?: boolean;
+  /** Keep the name on one line, cut with an ellipsis (mobile sidebar). */
+  singleLineName?: boolean;
   /** Override full art URL (blob / data). */
   artSrc?: string | null;
   /** Override icon URL (blob / data). */
@@ -125,8 +127,11 @@ const COPY_IMAGE_FEEDBACK_MS = 1800;
 
 function CopyImageButton({
   targetRef,
+  onExportLayoutChange,
 }: {
   targetRef: RefObject<HTMLElement | null>;
+  /** Switches the card to its export layout (e.g. the full name) around the capture. */
+  onExportLayoutChange?: (exporting: boolean) => void;
 }) {
   const [state, setState] = useState<CopyImageState>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -152,11 +157,17 @@ function CopyImageButton({
     setState("copying");
     setError(null);
     try {
-      await copyElementImageToClipboard(element);
+      await copyElementImageToClipboard(element, async () => {
+        onExportLayoutChange?.(true);
+        // Let the export layout render before it is measured and captured.
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      });
       setState("copied");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Copy failed");
       setState("failed");
+    } finally {
+      onExportLayoutChange?.(false);
     }
     scheduleReset();
   };
@@ -281,7 +292,7 @@ export function SkillBlock({
       }`}
     >
       <span
-        className={`absolute left-2 rounded px-1.5 py-px font-bold uppercase tracking-wide text-white shadow-md ${badge} ${
+        className={`absolute left-2 whitespace-nowrap rounded px-1.5 py-px font-bold uppercase tracking-wide text-white shadow-md ${badge} ${
           compact
             ? "-top-2 text-[0.8em]"
             : "-top-2.5 px-2 py-0.5 text-[0.9em]"
@@ -295,7 +306,7 @@ export function SkillBlock({
         </h4>
         {isActiveKind && cooldown && (
           <span
-            className={`shrink-0 rounded border border-[#5b8fd4]/40 bg-[#1a2a3f]/80 font-bold tabular-nums leading-none text-[#9ec5ff] ${
+            className={`shrink-0 whitespace-nowrap rounded border border-[#5b8fd4]/40 bg-[#1a2a3f]/80 font-bold tabular-nums leading-none text-[#9ec5ff] ${
               compact ? "px-1 py-px text-[0.9em]" : "px-1.5 py-0.5 text-[1em]"
             }`}
             title="Active skill cooldown (turns at max level)"
@@ -346,6 +357,7 @@ export function MonsterDetailCard({
   changeTargetLoadingId = null,
   revertTargetIds = [],
   compact = false,
+  singleLineName = false,
   artSrc = null,
   iconSrc = null,
   showAttributes = false,
@@ -356,6 +368,8 @@ export function MonsterDetailCard({
   statsMeta = null,
 }: Props) {
   const cardRef = useRef<HTMLElement>(null);
+  // Copied images show the full name even where the screen cuts it to one line.
+  const [exportingImage, setExportingImage] = useState(false);
   const id = monsterRowId(row);
   const displayName = useMonsterNameTranslation().nameFor(row, "Unknown");
   const listedId = listedMonsterId(row);
@@ -471,11 +485,15 @@ export function MonsterDetailCard({
             <div className="flex items-start gap-2">
               <h3
                 title={displayName}
-                className={`min-w-0 flex-1 wrap-anywhere break-words font-bold leading-snug text-white ${compact ? "text-xs" : "text-sm"}`}
+                className={`min-w-0 flex-1 font-bold leading-snug text-white ${
+                  singleLineName && !exportingImage ? "truncate" : "wrap-anywhere break-words"
+                } ${compact ? "text-xs" : "text-sm"}`}
               >
                 {displayName}
               </h3>
-              {copyImageButton && <CopyImageButton targetRef={cardRef} />}
+              {copyImageButton && (
+                <CopyImageButton targetRef={cardRef} onExportLayoutChange={setExportingImage} />
+              )}
               {googleSearchUrl && (
                 <LinkPillButton
                   href={googleSearchUrl}

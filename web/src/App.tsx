@@ -27,6 +27,7 @@ import { MonsterNameTranslationProvider } from "./hooks/useLiveMonsterNames";
 import { useMobileWebview } from "./hooks/useMobileWebview";
 import { useTeamDraft } from "./hooks/useTeamDraft";
 import { monsterRowId } from "./lib/filters";
+import { effectiveCooldownRange } from "./lib/cooldown-filter";
 import type { AwkModifierSettings } from "./lib/awakening-stat-modifier";
 import type { ResultDisplaySections } from "./lib/result-display";
 import {
@@ -176,8 +177,10 @@ export default function App() {
       activeSkillText: debouncedSkill.activeSkillText,
       leaderSkillText: debouncedSkill.leaderSkillText,
       skillTextMode: debouncedSkill.skillTextMode,
-      activeCdMin: debouncedSkill.activeCdMin,
-      activeCdMax: debouncedSkill.activeCdMax,
+      activeCd: effectiveCooldownRange(
+        debouncedSkill.activeCdMin,
+        debouncedSkill.activeCdMax
+      ),
       patternMatch: debouncedSkill.patternMatch,
       selectedPatterns: debouncedSkill.selectedPatterns.map((p) => ({
         skillType: p.skillType,

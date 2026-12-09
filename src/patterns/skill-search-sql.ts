@@ -62,9 +62,13 @@ export function skillTextTermsSql(
   return parts.length === 1 ? parts[0] : `(${parts.join(" AND ")})`;
 }
 
+/** Lowest active skill CD; a max-only filter searches from here. */
+export const MIN_ACTIVE_COOLDOWN = 1;
+
 /**
- * Active skill cooldown filter. Both bounds → inclusive range; only one bound
- * → exact match on that value.
+ * Active skill cooldown filter (mirrored in web/src/lib/cooldown-filter.ts).
+ * Both bounds → inclusive range, exact match when min = max; max alone →
+ * MIN_ACTIVE_COOLDOWN..max; min alone has no upper bound and is ignored.
  */
 export function cooldownSql(
   min: number | null | undefined,
@@ -72,15 +76,12 @@ export function cooldownSql(
   columnExpr: string,
   params: unknown[]
 ): string | null {
-  const hasMin = min != null && Number.isFinite(min);
-  const hasMax = max != null && Number.isFinite(max);
-  if (hasMin && hasMax) {
-    params.push(min, max);
-    return `(${columnExpr} >= ? AND ${columnExpr} <= ?)`;
-  }
-  if (hasMin || hasMax) {
-    params.push(hasMin ? min : max);
+  if (max == null || !Number.isFinite(max)) return null;
+  const low = min != null && Number.isFinite(min) ? min : MIN_ACTIVE_COOLDOWN;
+  if (low === max) {
+    params.push(max);
     return `${columnExpr} = ?`;
   }
-  return null;
+  params.push(low, max);
+  return `(${columnExpr} >= ? AND ${columnExpr} <= ?)`;
 }

@@ -508,7 +508,7 @@
       "matchers": [
         {
           "skill_type": "active_skill",
-          "regex": "bypass att\\. absorb",
+          "regex": "bypass (?:(?:damage|combo) absorb(?: shields?)?(?:, and |, | and ))*att\\. absorb\\b",
           "value_group": 0
         }
       ]
@@ -530,7 +530,7 @@
       "matchers": [
         {
           "skill_type": "active_skill",
-          "regex": "(?:bypass |and )damage absorb shield",
+          "regex": "bypass (?:(?:att\\.|combo) absorb(?: shields?)?(?:, and |, | and ))*damage absorb\\b",
           "value_group": 0
         }
       ]
@@ -552,7 +552,7 @@
       "matchers": [
         {
           "skill_type": "active_skill",
-          "regex": "(?:bypass |and )combo absorb shield",
+          "regex": "bypass (?:(?:att\\.|damage) absorb(?: shields?)?(?:, and |, | and ))*combo absorb\\b",
           "value_group": 0
         }
       ]

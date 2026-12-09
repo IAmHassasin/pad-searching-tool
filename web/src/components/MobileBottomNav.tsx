@@ -4,6 +4,10 @@ import { splitMobileNavTools } from "../lib/mobile-nav";
 import { useAdminSession } from "../hooks/useAdminSession";
 import { AdminLaunch } from "./AdminLaunch";
 import { MOBILE_NAV_HEIGHT_CLASS, MobileSheet } from "./MobileSheet";
+import {
+  type MobileNavAction,
+  useMobileNavActionValue,
+} from "./MobileNavAction";
 
 const { primary: PRIMARY_TOOLS, others: OTHER_TOOLS } =
   splitMobileNavTools(APP_TOOLS);
@@ -45,12 +49,41 @@ function navTone(active: boolean): string {
     : "text-[var(--color-muted)] hover:text-[var(--color-fg-strong)]";
 }
 
+/** Page-registered action (e.g. search page filters), last cell of the nav. */
+function NavActionButton({ action }: { action: MobileNavAction }) {
+  const highlighted = action.badge > 0 || action.expanded;
+  return (
+    <button
+      type="button"
+      onClick={action.onClick}
+      aria-haspopup="dialog"
+      aria-expanded={action.expanded}
+      aria-label={action.ariaLabel ?? action.label}
+      className={`${NAV_ITEM_CLASS} ${navTone(highlighted)} ${
+        highlighted ? "bg-[var(--color-accent-muted)]" : "hover:bg-white/5"
+      }`}
+    >
+      <span aria-hidden className="relative flex leading-none">
+        {action.icon}
+        {action.badge > 0 && (
+          <span className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-[var(--color-secondary)] px-1 text-center font-mono text-[9px] font-bold leading-4 tabular-nums text-slate-950 shadow-[var(--shadow-glow-cyan)]">
+            {action.badge}
+          </span>
+        )}
+      </span>
+      <span>{action.label}</span>
+    </button>
+  );
+}
+
 /**
  * Mobile bottom navigation shown on every page: Monsters · Teams · Dungeons
- * pinned, everything else (and the Admin launcher) behind "Others".
+ * pinned, everything else (and the Admin launcher) behind "Others", plus the
+ * current page's action when it registered one (MobileNavAction).
  */
 export function MobileBottomNav() {
   const [othersOpen, setOthersOpen] = useState(false);
+  const action = useMobileNavActionValue();
   const { adminEnabled } = useAdminSession();
   const current = currentAppPath();
   const othersActive = OTHER_TOOLS.some((tool) =>
@@ -123,7 +156,9 @@ export function MobileBottomNav() {
         aria-label="Main"
         className="glass-bar fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className={`grid grid-cols-4 gap-0.5 px-2 py-1 ${MOBILE_NAV_HEIGHT_CLASS}`}>
+        <div
+          className={`grid ${action ? "grid-cols-5" : "grid-cols-4"} gap-0.5 px-2 py-1 ${MOBILE_NAV_HEIGHT_CLASS}`}
+        >
           {PRIMARY_TOOLS.map((tool) => {
             const active = isAppToolActive(tool.href, current);
             return (
@@ -161,6 +196,7 @@ export function MobileBottomNav() {
             </span>
             <span>Others</span>
           </button>
+          {action && <NavActionButton action={action} />}
         </div>
       </nav>
     </>
