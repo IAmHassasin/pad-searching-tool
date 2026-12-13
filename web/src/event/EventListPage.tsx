@@ -5,6 +5,7 @@ import { CatalogDeleteButton } from "../components/CatalogDeleteButton";
 import { PageHeader } from "../components/PageHeader";
 import { useAdminSession } from "../hooks/useAdminSession";
 import { fetchEventList } from "./api";
+import { EventsTabs } from "./EventsTabs";
 
 export function EventListPage() {
   const list = useQuery({
@@ -21,7 +22,9 @@ export function EventListPage() {
         subtitle="New monster & evolution announcements"
         actions={<AdminLaunch variant="chip" />}
         maxWidthClass="max-w-5xl"
-      />
+      >
+        <EventsTabs active="/event" />
+      </PageHeader>
 
       <main className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
         {list.isLoading && (

@@ -89,6 +89,7 @@ export function ResultsSortControls({
         settings={awkSettings}
         onChange={onAwkSettingsChange}
         onClose={() => setModalOpen(false)}
+        allowSelfAndAssist
       />
     </>
   );

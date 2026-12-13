@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MonsterPortrait } from "../components/MonsterPortrait";
 import { PageHeader } from "../components/PageHeader";
 import { EventMonsterModal } from "../event/EventMonsterModal";
+import { EventsTabs } from "../event/EventsTabs";
 import type { MonsterFamily } from "../event/types";
 import { monsterRowId } from "../lib/filters";
 import type { MonsterRecord } from "../types";
@@ -258,10 +259,12 @@ export function EggMachinesPage() {
   return (
     <div className="min-h-full bg-[var(--color-surface)] text-[var(--color-fg)]">
       <PageHeader
-        title="Egg Machines"
-        subtitle="2026 pools · times in UTC+7"
+        title="Events"
+        subtitle="Egg machines · 2026 pools · times in UTC+7"
         maxWidthClass="max-w-7xl"
-      />
+      >
+        <EventsTabs active="/egg-machines" />
+      </PageHeader>
 
       <main className="mx-auto max-w-7xl px-3 py-4 sm:px-4 sm:py-6">
         <div className="mb-4 flex flex-wrap gap-1.5">

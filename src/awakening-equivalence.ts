@@ -9,11 +9,13 @@ export const AWAKENING_EQUIVALENCE_RULES: AwakeningEquivalenceRule[] = [
   { composite: 56, base: 21, basePerComposite: 2 },
   { composite: 97, base: 51, basePerComposite: 2 },
   { composite: 142, base: 127, basePerComposite: 2 },
-  { composite: 116, base: 22, basePerComposite: 3 },
-  { composite: 117, base: 23, basePerComposite: 3 },
-  { composite: 118, base: 24, basePerComposite: 3 },
-  { composite: 119, base: 25, basePerComposite: 3 },
-  { composite: 120, base: 26, basePerComposite: 3 },
+  // Ver.23.6 merged Triple Enhanced Rows into Enhanced Rows (both +90% now):
+  // a card still listing 116–120 counts as one 22–26.
+  { composite: 116, base: 22, basePerComposite: 1 },
+  { composite: 117, base: 23, basePerComposite: 1 },
+  { composite: 118, base: 24, basePerComposite: 1 },
+  { composite: 119, base: 25, basePerComposite: 1 },
+  { composite: 120, base: 26, basePerComposite: 1 },
   { composite: 96, base: 27, basePerComposite: 2 },
   { composite: 121, base: 73, basePerComposite: 2 },
   { composite: 122, base: 74, basePerComposite: 2 },

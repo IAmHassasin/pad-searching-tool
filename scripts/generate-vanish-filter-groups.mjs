@@ -57,8 +57,28 @@ function loadFilterGroupsFromSource(srcPath) {
   return Function(`"use strict"; return (${exportMatch[1]});`)();
 }
 
+/**
+ * Ids the main filter no longer lists (only the "+" / single versions stay there)
+ * but a vanish assist can still grant: listed at the end of their group.
+ */
+const RETIRED_FROM_MAIN_FILTER = {
+  "Match style": [116, 117, 118, 119, 120],
+  Resist: [10, 11, 12, 13],
+  "Enhance orb": [14, 15, 16, 17, 18, 29],
+};
+
+function withRetiredIds(groups) {
+  return groups.map((group) => {
+    const retired = RETIRED_FROM_MAIN_FILTER[group.label];
+    if (!retired) return group;
+    const rows = group.rows.map((row) => [...row]);
+    rows[rows.length - 1].push(...retired);
+    return { ...group, rows };
+  });
+}
+
 function filterGroupsForVanish(groups, vanishIds) {
-  return groups
+  return withRetiredIds(groups)
     .map((group) => ({
       label: group.label,
       rows: group.rows

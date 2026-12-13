@@ -8,9 +8,13 @@ export type AppTool = {
   icon?: string;
   /** Brand image (overrides icon when set) */
   imageUrl?: string;
+  /** Kept out of the nav for now; the route itself still works. */
+  hidden?: boolean;
+  /** Other paths that belong to this tool (it is highlighted there too). */
+  alsoActiveOn?: string[];
 };
 
-export const APP_TOOLS: AppTool[] = [
+const ALL_APP_TOOLS: AppTool[] = [
   {
     href: "/",
     label: "Search",
@@ -34,6 +38,7 @@ export const APP_TOOLS: AppTool[] = [
     label: "One-touch",
     description: "Floor guides & awakenings",
     icon: "👆",
+    hidden: true,
   },
   {
     href: "/custom-card",
@@ -56,16 +61,14 @@ export const APP_TOOLS: AppTool[] = [
   {
     href: "/event",
     label: "Events",
-    description: "New monster & evolution announcements",
+    description: "Announcements & egg machines",
     icon: "📰",
-  },
-  {
-    href: "/egg-machines",
-    label: "Egg Machines",
-    description: "JP and NA egg machine pools",
-    icon: "🥚",
+    alsoActiveOn: ["/egg-machines"],
   },
 ];
+
+/** Tools shown in the nav ribbon and the mobile bottom nav. */
+export const APP_TOOLS: AppTool[] = ALL_APP_TOOLS.filter((tool) => !tool.hidden);
 
 export function currentAppPath(): string {
   return window.location.pathname.replace(/\/+$/, "") || "/";
@@ -73,5 +76,8 @@ export function currentAppPath(): string {
 
 export function isAppToolActive(toolHref: string, current = currentAppPath()): boolean {
   if (toolHref === "/") return current === "/";
-  return current === toolHref || current.startsWith(`${toolHref}/`);
+  const extra = ALL_APP_TOOLS.find((tool) => tool.href === toolHref)?.alsoActiveOn ?? [];
+  return [toolHref, ...extra].some(
+    (path) => current === path || current.startsWith(`${path}/`)
+  );
 }

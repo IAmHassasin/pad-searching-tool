@@ -56,6 +56,9 @@ export function getAwakeningStatMultipliers(
   return awakeningStatMultipliers(awkId, settings);
 }
 
+const ASSIST_RESONANCE_ID = 138;
+const SELF_RELIANCE_ID = 139;
+
 function computeStatMultiplier(
   row: MonsterRecord,
   settings: AwkModifierSettings,
@@ -64,6 +67,40 @@ function computeStatMultiplier(
   if (!settings.enabled.length) return 1;
 
   const slots = collectMonsterAwkSlots(row);
+  // Assist Resonance needs an assist and Self-Reliance needs none, so a card
+  // carrying both only ever benefits from one side: keep the better one.
+  if (
+    isAwkEnabled(ASSIST_RESONANCE_ID, settings) &&
+    isAwkEnabled(SELF_RELIANCE_ID, settings) &&
+    monsterHasAwkInSlots(slots, ASSIST_RESONANCE_ID) &&
+    monsterHasAwkInSlots(slots, SELF_RELIANCE_ID)
+  ) {
+    return Math.max(
+      slotsStatMultiplier(slots, keepOnlySelfOrAssist(settings, ASSIST_RESONANCE_ID), stat),
+      slotsStatMultiplier(slots, keepOnlySelfOrAssist(settings, SELF_RELIANCE_ID), stat)
+    );
+  }
+  return slotsStatMultiplier(slots, settings, stat);
+}
+
+/** Settings with one side of the 138/139 pair turned off and the other as the pick. */
+function keepOnlySelfOrAssist(
+  settings: AwkModifierSettings,
+  keep: typeof ASSIST_RESONANCE_ID | typeof SELF_RELIANCE_ID
+): AwkModifierSettings {
+  const drop = keep === ASSIST_RESONANCE_ID ? SELF_RELIANCE_ID : ASSIST_RESONANCE_ID;
+  return {
+    ...settings,
+    selfOrAssist: keep,
+    enabled: settings.enabled.filter((id) => id !== drop),
+  };
+}
+
+function slotsStatMultiplier(
+  slots: MonsterAwkSlots,
+  settings: AwkModifierSettings,
+  stat: "hp" | "atk" | "rcv"
+): number {
   const skipAssistResonate = monsterHasAwk30(slots);
   let mult = 1;
 
@@ -101,7 +138,10 @@ function computeStatMultiplier(
   return mult;
 }
 
-/** True when the id is in the enabled list and wins its exclusive pair (128/129, 138/139, 57/58). */
+/**
+ * True when the id is in the enabled list and wins its exclusive pair (128/129, 138/139, 57/58).
+ * 138/139 may both be on when a caller allowed it (result sorts); stat math then keeps only one.
+ */
 export function isAwkEnabled(awkId: number, settings: AwkModifierSettings): boolean {
   const enabled = new Set(settings.enabled);
   if (!enabled.has(awkId)) return false;
@@ -109,8 +149,9 @@ export function isAwkEnabled(awkId: number, settings: AwkModifierSettings): bool
   if ((awkId === 128 || awkId === 129) && settings.yinYang !== awkId) {
     return false;
   }
-  if ((awkId === 138 || awkId === 139) && settings.selfOrAssist !== awkId) {
-    return false;
+  if (awkId === ASSIST_RESONANCE_ID || awkId === SELF_RELIANCE_ID) {
+    const bothOn = enabled.has(ASSIST_RESONANCE_ID) && enabled.has(SELF_RELIANCE_ID);
+    if (!bothOn && settings.selfOrAssist !== awkId) return false;
   }
   if ((awkId === 57 || awkId === 58) && settings.atk57or58 !== awkId) {
     return false;
@@ -170,11 +211,17 @@ export function computeModifiedStat(
   return base * computeStatMultiplier(row, settings, stat);
 }
 
+export type WithAwkEnabledOptions = {
+  /** Keep Self-Reliance and Assist Resonance on together instead of swapping them. */
+  allowSelfAndAssist?: boolean;
+};
+
 /** Auto-enable dependent awakenings when toggling one on. */
 export function withAwkEnabled(
   settings: AwkModifierSettings,
   awkId: number,
-  on: boolean
+  on: boolean,
+  options: WithAwkEnabledOptions = {}
 ): AwkModifierSettings {
   const enabled = new Set(settings.enabled);
   let next: AwkModifierSettings = { ...settings };
@@ -195,13 +242,13 @@ export function withAwkEnabled(
       enabled.delete(128);
       next = { ...next, yinYang: 129 };
     }
-    if (awkId === 138) {
-      enabled.delete(139);
-      next = { ...next, selfOrAssist: 138 };
+    if (awkId === ASSIST_RESONANCE_ID) {
+      if (!options.allowSelfAndAssist) enabled.delete(SELF_RELIANCE_ID);
+      next = { ...next, selfOrAssist: ASSIST_RESONANCE_ID };
     }
-    if (awkId === 139) {
-      enabled.delete(138);
-      next = { ...next, selfOrAssist: 139 };
+    if (awkId === SELF_RELIANCE_ID) {
+      if (!options.allowSelfAndAssist) enabled.delete(ASSIST_RESONANCE_ID);
+      next = { ...next, selfOrAssist: SELF_RELIANCE_ID };
     }
     if (awkId === 57) {
       enabled.delete(58);
@@ -216,8 +263,10 @@ export function withAwkEnabled(
     if (awkId === 128 || awkId === 129) {
       next = { ...next, yinYang: null };
     }
-    if (awkId === 138 || awkId === 139) {
-      next = { ...next, selfOrAssist: null };
+    if (awkId === ASSIST_RESONANCE_ID || awkId === SELF_RELIANCE_ID) {
+      // The other one may still be on (result sorts allow both): it becomes the pick.
+      const other = awkId === ASSIST_RESONANCE_ID ? SELF_RELIANCE_ID : ASSIST_RESONANCE_ID;
+      next = { ...next, selfOrAssist: enabled.has(other) ? other : null };
     }
     if (awkId === 57 || awkId === 58) {
       next = { ...next, atk57or58: null };

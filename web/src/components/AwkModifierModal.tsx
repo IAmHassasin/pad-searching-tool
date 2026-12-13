@@ -16,16 +16,22 @@ type Props = {
   onClose: () => void;
   /** Awakening ids the host page drives itself (not offered as manual toggles). */
   hiddenIds?: readonly number[];
+  /** Let Self-Reliance (139) and Assist Resonance (138) be on together. */
+  allowSelfAndAssist?: boolean;
 };
+
+const SELF_OR_ASSIST_GROUP = [138, 139];
 
 const EXCLUSIVE_GROUPS: number[][] = [
   [128, 129],
-  [138, 139],
+  SELF_OR_ASSIST_GROUP,
   [57, 58],
 ];
 
-function exclusiveGroupFor(id: number): number[] | undefined {
-  return EXCLUSIVE_GROUPS.find((g) => g.includes(id));
+function exclusiveGroupFor(id: number, allowSelfAndAssist: boolean): number[] | undefined {
+  const group = EXCLUSIVE_GROUPS.find((g) => g.includes(id));
+  if (allowSelfAndAssist && group === SELF_OR_ASSIST_GROUP) return undefined;
+  return group;
 }
 
 function isEnabled(settings: AwkModifierSettings, id: number): boolean {
@@ -36,13 +42,15 @@ function AwkToggle({
   id,
   settings,
   onChange,
+  allowSelfAndAssist,
 }: {
   id: number;
   settings: AwkModifierSettings;
   onChange: (next: AwkModifierSettings) => void;
+  allowSelfAndAssist: boolean;
 }) {
   const on = isEnabled(settings, id);
-  const group = exclusiveGroupFor(id);
+  const group = exclusiveGroupFor(id, allowSelfAndAssist);
 
   return (
     <button
@@ -62,7 +70,7 @@ function AwkToggle({
             }
           }
         }
-        onChange(withAwkEnabled(next, id, true));
+        onChange(withAwkEnabled(next, id, true, { allowSelfAndAssist }));
       }}
       className={`pressable rounded border p-0.5 ${
         on
@@ -99,7 +107,15 @@ function MiniBtn({
   );
 }
 
-export function AwkModifierModal({ open, stat, settings, onChange, onClose, hiddenIds }: Props) {
+export function AwkModifierModal({
+  open,
+  stat,
+  settings,
+  onChange,
+  onClose,
+  hiddenIds,
+  allowSelfAndAssist = false,
+}: Props) {
   if (!open) return null;
 
   const modifierAwks = getModifierAwksForStat(stat).filter((id) => !hiddenIds?.includes(id));
@@ -174,6 +190,7 @@ export function AwkModifierModal({ open, stat, settings, onChange, onClose, hidd
                 id={id}
                 settings={settings}
                 onChange={onChange}
+                allowSelfAndAssist={allowSelfAndAssist}
               />
             ))}
           </div>

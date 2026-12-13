@@ -33,12 +33,12 @@ describe("requiredAwakeningCounts", () => {
   });
 
   test("separate families stay separate", () => {
-    // 52 = 2 x 10 (Bind), 116 = 3 x 22 (Fire rows)
+    // 52 = 2 x 10 (Bind), 116 = 1 x 22 (Fire rows, Ver.23.6)
     assert.deepEqual(
       [...requiredAwakeningCounts([52, 116, 10, 22])],
       [
         [10, 3],
-        [22, 4],
+        [22, 2],
       ]
     );
   });
@@ -92,9 +92,19 @@ describe("AWAKENING_EQUIVALENCE_RULES integrity", () => {
     }
   });
 
-  test("multipliers are 2 or 3", () => {
+  test("multipliers are 1, 2 or 3", () => {
     for (const r of AWAKENING_EQUIVALENCE_RULES) {
-      assert.ok([2, 3].includes(r.basePerComposite), `id ${r.composite}`);
+      assert.ok([1, 2, 3].includes(r.basePerComposite), `id ${r.composite}`);
+    }
+  });
+
+  test("retired Triple Enhanced Rows count as one Enhanced Rows (Ver.23.6)", () => {
+    const expected: Array<[number, number]> = [
+      [116, 22], [117, 23], [118, 24], [119, 25], [120, 26],
+    ];
+    for (const [composite, base] of expected) {
+      const rule = AWAKENING_EQUIVALENCE_RULES.find((r) => r.composite === composite);
+      assert.deepEqual(rule, { composite, base, basePerComposite: 1 });
     }
   });
 

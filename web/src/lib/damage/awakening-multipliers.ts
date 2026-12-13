@@ -21,7 +21,10 @@ export type AwkModifierSettings = {
   enabled: number[];
   /** Yin/Yang Protection — only one may be enabled. */
   yinYang: 128 | 129 | null;
-  /** Self-Reliance vs Assist Resonate — only one may be enabled. */
+  /**
+   * Self-Reliance vs Assist Resonate — the latest pick. Only one is on unless the
+   * caller allowed both (result sorts); stat math then counts only the better side.
+   */
   selfOrAssist: 138 | 139 | null;
   /** Aging battle threshold. */
   agingBattle: 5 | 10;
