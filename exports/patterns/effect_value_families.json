@@ -276,6 +276,16 @@
           "skill_type": "active_skill",
           "regex": "(?<![+\\d.])(\\d+\\.?\\d*)x ATK for",
           "value_group": 1
+        },
+        {
+          "skill_type": "active_skill",
+          "regex": "\\+\\d+(?:\\.\\d+)?x ATK(?: & RCV)? for each",
+          "value_group": 0
+        },
+        {
+          "skill_type": "active_skill",
+          "regex": "increase ATK(?: & RCV)? by \\d+% for each",
+          "value_group": 0
         }
       ]
     },
@@ -418,6 +428,11 @@
           "skill_type": "active_skill",
           "regex": "(?<![+\\d.])(\\d+\\.?\\d*)x RCV(?! as)",
           "value_group": 1
+        },
+        {
+          "skill_type": "active_skill",
+          "regex": "\\+\\d+(?:\\.\\d+)?x (?:ATK & )?RCV for each",
+          "value_group": 0
         }
       ]
     },
@@ -603,7 +618,7 @@
     },
     {
       "id": "attribute_change",
-      "label": "Attribute Change",
+      "label": "Ally Att. Change",
       "group": "active",
       "unit": "",
       "value_type": "int",
@@ -614,11 +629,37 @@
           "100"
         ]
       },
-      "cards_observed": 234,
+      "legacy_unscoped_family_ids": [
+        "enemy_attribute_change"
+      ],
+      "cards_observed": 147,
       "matchers": [
         {
           "skill_type": "active_skill",
-          "regex": "change (?:own att\\.|all enemies) to",
+          "regex": "change (?:own att\\.|the attribute of (?:(?!\\benem)[^;])+?) to",
+          "value_group": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_attribute_change",
+      "label": "Enemy Att. Change",
+      "group": "active",
+      "unit": "",
+      "value_type": "int",
+      "supports_value": false,
+      "supports_turns": true,
+      "no_duration_is_permanent": true,
+      "tags": {
+        "active_skill": [
+          "enemy_attribute_change"
+        ]
+      },
+      "cards_observed": 159,
+      "matchers": [
+        {
+          "skill_type": "active_skill",
+          "regex": "change all enemies to",
           "value_group": 0
         }
       ]

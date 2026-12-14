@@ -84,6 +84,10 @@ Regenerate the committed APK after UI/native changes with `npm run android:apk` 
 To point the app at a different backend (e.g. local dev), edit `VITE_API_BASE` in
 `web/.env.android` before `android:sync`.
 
+Links shared from the app open on the origin of `VITE_API_BASE` (the server also
+serves the site). Set `VITE_SHARE_ORIGIN` in `web/.env.android` when the public
+site lives on another origin; `VITE_API_BASE` must be the public https host.
+
 ### In-app updates (Android)
 
 The Android app updates itself from this repository's **GitHub Releases**; users do not have to

@@ -102,9 +102,9 @@ const SKILL_SHEET_TITLES: Record<SkillSheetMode, string> = {
 };
 
 const SKILL_SHEET_TABS: { mode: SkillSheetMode; label: string; glyph: string }[] = [
-  { mode: "leader_skill", label: "Leader", glyph: "♛" },
   { mode: "active_skill", label: "Active", glyph: "⚡" },
   { mode: "awakening", label: "Awakenings", glyph: "✦" },
+  { mode: "leader_skill", label: "Leader", glyph: "♛" },
   { mode: "by_text", label: "Text", glyph: "Aa" },
 ];
 
@@ -502,7 +502,7 @@ function MobileDetailPanel({
 }
 
 /**
- * Leader / Active / Awakenings / Text filter sheet, opened from the
+ * Active / Awakenings / Leader / Text filter sheet, opened from the
  * "Filters" item (with active-count badge) it registers in MobileBottomNav.
  */
 function MobileSkillFilterSheet({
@@ -531,7 +531,7 @@ function MobileSkillFilterSheet({
   loading: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<SkillSheetMode>("leader_skill");
+  const [mode, setMode] = useState<SkillSheetMode>(SKILL_SHEET_TABS[0].mode);
   const closeSheet = () => setOpen(false);
 
   const hasCd = hasCooldownFilter(skillFilters.activeCdMin, skillFilters.activeCdMax);
@@ -716,6 +716,7 @@ function MobileSkillFilterSheet({
                   filters={skillFilters}
                   onChange={onSkillFiltersChange}
                   compact
+                  defaultOpen
                   afterTags={
                     <SelectedEffectTuning
                       skillType="leader_skill"

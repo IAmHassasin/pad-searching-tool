@@ -12,8 +12,11 @@ import type {
   EffectValueFamily,
   EffectValueRangeInput,
 } from "./effect-value-types";
+import {
+  EffectRangeInputError,
+  effectRangeClauseForFamilies,
+} from "./effect-range-sql";
 import type { SkillType } from "./pattern-types";
-import { loopCopyCount } from "./skill-charge-sql";
 
 function resolveConfigPath(envKey: string, fallback: string): string {
   const fromEnv = process.env[envKey]?.trim();
@@ -23,7 +26,7 @@ function resolveConfigPath(envKey: string, fallback: string): string {
 
 /**
  * Loads the numeric effect-value family manifest and turns user ranges into
- * SQL using the `effect_value_in_range()` SQLite function.
+ * SQL using the `effect_match()` / `effect_loop()` SQLite functions.
  */
 @Injectable()
 export class EffectValueCatalogService implements OnModuleInit {
@@ -65,81 +68,27 @@ export class EffectValueCatalogService implements OnModuleInit {
     return this.byId.get(familyId);
   }
 
-  /**
-   * One family's range clause: OR across its matchers (any matcher hitting a
-   * value — and duration — inside the range qualifies the monster).
-   */
+  /** One family's range clause; a bad range is a 400. */
   buildRangeClause(
     range: EffectValueRangeInput,
     columnExprFor: (skillType: SkillType) => string,
     params: unknown[],
     loopColumns?: EffectLoopColumns | null
   ): string | null {
-    const family = this.byId.get(range.familyId);
-    if (!family) {
-      throw new BadRequestException(
-        `Unknown effect value family: ${range.familyId}`
+    try {
+      return effectRangeClauseForFamilies(
+        (familyId) => this.byId.get(familyId),
+        range,
+        columnExprFor,
+        params,
+        loopColumns
       );
-    }
-    const finite = (n: number | null | undefined): n is number =>
-      n != null && Number.isFinite(n);
-    const valueOn = family.supports_value !== false;
-    const turnsOn = family.supports_turns === true;
-    const min = valueOn && finite(range.min) ? range.min : null;
-    const max = valueOn && finite(range.max) ? range.max : null;
-    const turnMin = turnsOn && finite(range.turnMin) ? range.turnMin : null;
-    const turnMax = turnsOn && finite(range.turnMax) ? range.turnMax : null;
-    const wantLoop =
-      range.loop === true && turnsOn && range.skillType !== "leader_skill";
-    const copies = wantLoop ? loopCopyCount(range.loopCopies) : null;
-    if (wantLoop && copies == null) {
-      throw new BadRequestException("Loop copies must be 1, 2, or 3.");
-    }
-    if (
-      min == null &&
-      max == null &&
-      turnMin == null &&
-      turnMax == null &&
-      !wantLoop
-    ) {
-      return null;
-    }
-    if (wantLoop && !loopColumns) {
-      throw new BadRequestException(
-        "Loop effect filter requires active skill cooldown."
-      );
-    }
-
-    const matchers = (family.matchers ?? []).filter(
-      (m) => !range.skillType || m.skill_type === range.skillType
-    );
-    const used = wantLoop
-      ? matchers.filter((m) => m.skill_type === "active_skill")
-      : matchers;
-    if (!used.length) return null;
-
-    const parts = used.map((matcher) => {
-      params.push(
-        matcher.regex,
-        valueOn ? (matcher.value_group ?? 1) : 0,
-        min,
-        max,
-        turnMin,
-        turnMax
-      );
-      const column = columnExprFor(matcher.skill_type);
-      if (wantLoop && loopColumns && copies != null) {
-        params.push(copies);
-        return (
-          `effect_loop(?, ?, ${column}, ?, ?, ?, ?, ` +
-          `${loopColumns.cooldownExpr}, ${loopColumns.chargesPerTurnExpr}, ` +
-          `${loopColumns.stageCooldownsExpr}, ?) = 1`
-        );
+    } catch (err) {
+      if (err instanceof EffectRangeInputError) {
+        throw new BadRequestException(err.message);
       }
-      return `effect_match(?, ?, ${column}, ?, ?, ?, ?) = 1`;
-    });
-
-    return `(${parts.join(" OR ")})`;
+      throw err;
+    }
   }
 
   /**

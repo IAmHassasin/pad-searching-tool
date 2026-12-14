@@ -18,11 +18,8 @@ import {
 } from "./pattern-types";
 import { isSupplementActiveSkillTag } from "./supplement-pattern-tags";
 import { registerDataSourceRegexp } from "./register-sqlite-regexp";
-import {
-  patternTagKey,
-  tagOrClauseSql,
-  tagRegexPatterns,
-} from "./pattern-tag-sql";
+import { effectChipClauseSql, type EffectColumnExprs } from "./effect-filter-sql";
+import { patternTagKey, tagRegexPatterns } from "./pattern-tag-sql";
 
 @Injectable()
 export class PatternCatalogService implements OnModuleInit {
@@ -152,16 +149,18 @@ export class PatternCatalogService implements OnModuleInit {
     return selections;
   }
 
-  /** OR-group of regexp() calls for one tag on its skill description column. */
-  buildTagOrClause(
-    skillType: SkillType,
-    tagKey: string,
-    columnExpr: string,
+  /** SQL of one selected chip: tag match and fallback text, or catalog regexes. */
+  buildChipClause(
+    selection: PatternTagSelection,
+    exprs: EffectColumnExprs,
+    skillTextExpr: string,
     params: unknown[]
   ): string | null {
-    return tagOrClauseSql(
-      this.regexPatternsForTag(skillType, tagKey),
-      columnExpr,
+    return effectChipClauseSql(
+      this.catalog,
+      selection,
+      exprs,
+      skillTextExpr,
       params
     );
   }

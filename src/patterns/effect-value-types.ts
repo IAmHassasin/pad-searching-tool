@@ -25,6 +25,17 @@ export type EffectValueFamily = {
   /** True when the effect has a "For N turns," duration worth filtering on. */
   supports_turns?: boolean;
   /**
+   * The effect lasts until it is replaced when its clause states no duration
+   * ("Change all enemies to Wood Att."). Such a clause passes every turn
+   * range and the loop check instead of being dropped.
+   */
+  no_duration_is_permanent?: boolean;
+  /**
+   * Families a range with no skill-type scope (old share links) also
+   * matches. Kept so a family that was split still means what it meant.
+   */
+  legacy_unscoped_family_ids?: string[];
+  /**
    * Effect chips (pattern tag keys) this family tunes. A selected chip shows
    * the family's inputs and its range is AND'ed into that chip's clause.
    */

@@ -7,6 +7,12 @@ export type PatternEntry = {
   status: string;
   tag_id: number | null;
   tag_name_en: string;
+  /**
+   * Official tag chips only. The regex is OR'ed with the dadguide tag match,
+   * for skill text dadguide leaves untagged (delayed activation, newer target
+   * lists). Other regexes of an official tag are not used by search.
+   */
+  text_fallback?: boolean;
 };
 
 export type PatternsCatalogFile = {

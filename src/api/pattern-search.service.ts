@@ -17,10 +17,8 @@ import type {
 } from "../patterns/effect-value-types";
 import { skillChargeChargesPerTurnSql } from "../patterns/skill-charge-sql";
 import {
-  appendEffectTagClause,
   DEFAULT_EFFECT_TAG_COLUMNS,
   joinEffectClauses,
-  skillTagIdFromKey,
   type EffectColumnExprs,
 } from "../patterns/effect-filter-sql";
 import { PatternCatalogService } from "../patterns/pattern-catalog.service";
@@ -232,16 +230,12 @@ export class PatternSearchService {
         );
         continue;
       }
-      const tagId = skillTagIdFromKey(sel.tagKey);
-      const clause =
-        tagId != null
-          ? appendEffectTagClause(sel.skillType, tagId, exprs, params)
-          : this.patterns.buildTagOrClause(
-              sel.skillType,
-              sel.tagKey,
-              this.skillColumnExpr(sel.skillType),
-              params
-            );
+      const clause = this.patterns.buildChipClause(
+        sel,
+        exprs,
+        this.skillColumnExpr(sel.skillType),
+        params
+      );
       if (!clause) continue;
 
       const tuning: string[] = [];

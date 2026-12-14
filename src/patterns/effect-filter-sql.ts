@@ -1,9 +1,19 @@
-import type { SkillType } from "./pattern-types.ts";
+import {
+  tagFallbackPatterns,
+  tagOrClauseSql,
+  tagRegexPatterns,
+} from "./pattern-tag-sql.ts";
+import type {
+  PatternEntry,
+  PatternTagSelection,
+  SkillType,
+} from "./pattern-types.ts";
 
 /**
  * Official effect chips are dadguide tag ids. Skill text regexes miss a large
  * share of those tags (wording variants, "and" lists, evolving skills whose
- * tags live on subskills). Custom chips keep regex matching.
+ * tags live on subskills). Custom chips keep regex matching. Where dadguide
+ * leaves an effect untagged, a chip's `text_fallback` regexes are OR'ed in.
  */
 export type EffectColumnExprs = {
   activeTags: string;
@@ -61,6 +71,46 @@ export function appendEffectTagClause(
   }
   params.push(token);
   return `(${skillTagTokenSql(exprs.leaderTags)})`;
+}
+
+/** A tag chip also matches the skills its fallback text regexes hit. */
+export function widenEffectTagClause(
+  tagClause: string,
+  fallbackClause: string | null
+): string {
+  return fallbackClause ? `(${tagClause} OR ${fallbackClause})` : tagClause;
+}
+
+/**
+ * One selected chip as SQL. An official chip is its dadguide tag, OR'ed with
+ * its fallback text regexes; a custom chip is its catalog regexes. Null when
+ * a custom chip has no regex. Params are pushed in clause order.
+ */
+export function effectChipClauseSql(
+  catalog: readonly PatternEntry[],
+  selection: PatternTagSelection,
+  exprs: EffectColumnExprs,
+  skillTextExpr: string,
+  params: unknown[]
+): string | null {
+  const { skillType, tagKey } = selection;
+  const tagId = skillTagIdFromKey(tagKey);
+  if (tagId == null) {
+    return tagOrClauseSql(
+      tagRegexPatterns(catalog, skillType, tagKey),
+      skillTextExpr,
+      params
+    );
+  }
+  const tagClause = appendEffectTagClause(skillType, tagId, exprs, params);
+  return widenEffectTagClause(
+    tagClause,
+    tagOrClauseSql(
+      tagFallbackPatterns(catalog, skillType, tagKey),
+      skillTextExpr,
+      params
+    )
+  );
 }
 
 export function joinEffectClauses(

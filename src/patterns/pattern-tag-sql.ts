@@ -24,6 +24,23 @@ export function tagRegexPatterns(
     .map((p) => p.regex_pattern);
 }
 
+/** Catalog regexes that widen an official tag chip (`text_fallback` entries). */
+export function tagFallbackPatterns(
+  catalog: readonly PatternEntry[],
+  skillType: SkillType,
+  tagKey: string
+): string[] {
+  return catalog
+    .filter(
+      (p) =>
+        p.text_fallback === true &&
+        p.tag_id != null &&
+        p.skill_type === skillType &&
+        patternTagKey(p) === tagKey
+    )
+    .map((p) => p.regex_pattern);
+}
+
 /** OR-group of regexp() calls for one tag on its skill description column. */
 export function tagOrClauseSql(
   patterns: readonly string[],

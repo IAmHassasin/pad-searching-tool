@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { EffectFilterSpriteIcon } from "../EffectFilterSpriteIcon";
-import { hasEffectFilterIcon } from "../../lib/effect-filter-sprite";
+import {
+  hasEffectFilterIcon,
+  type EffectFilterChipRef,
+} from "../../lib/effect-filter-icons";
 import type { PatternGroupsManifest, SkillFilters } from "../../types";
 import { CollapsibleFilterSection } from "./collapsible-filter-section";
 
@@ -26,6 +29,7 @@ export const CATEGORY_ACCENT: Record<string, string> = {
 
 export function PatternTagChip({
   label,
+  chip,
   count,
   selected,
   disabled,
@@ -34,6 +38,8 @@ export function PatternTagChip({
   compact = false,
 }: {
   label: string;
+  /** Catalog chip behind the label; its key picks the icon. */
+  chip?: EffectFilterChipRef;
   count: number;
   selected: boolean;
   disabled: boolean;
@@ -41,7 +47,7 @@ export function PatternTagChip({
   onToggle: () => void;
   compact?: boolean;
 }) {
-  const hasIcon = hasEffectFilterIcon(label);
+  const hasIcon = hasEffectFilterIcon(label, chip);
   const iconSize = compact ? 26 : 30;
   const tooltip = disabled
     ? "No regex patterns loaded for this tag"
@@ -75,6 +81,7 @@ export function PatternTagChip({
       {hasIcon ? (
         <EffectFilterSpriteIcon
           label={label}
+          chip={chip}
           size={iconSize}
           className={selected ? "ring-1 ring-[var(--color-accent)]/70" : ""}
         />
@@ -203,7 +210,9 @@ export function SkillPatternGroup({
     .map((cat) => ({
       ...cat,
       tags: iconOnly
-        ? cat.tags.filter((tag) => hasEffectFilterIcon(tag.label))
+        ? cat.tags.filter((tag) =>
+            hasEffectFilterIcon(tag.label, { skillType, tagKey: tagKey(tag) })
+          )
         : cat.tags,
     }))
     .filter((cat) => cat.tags.length > 0);
@@ -278,6 +287,7 @@ export function SkillPatternGroup({
                     <PatternTagChip
                       key={`${skillType}-${key}`}
                       label={tag.label}
+                      chip={{ skillType, tagKey: key }}
                       count={count}
                       selected={isSelected(key)}
                       disabled={count === 0}
@@ -381,7 +391,8 @@ export function SkillSelectedPatternChips({
     <div className="mb-2 flex flex-wrap gap-1">
       {filters.selectedPatterns.map((p) => {
         const label = p.label ?? p.tagKey;
-        const hasIcon = hasEffectFilterIcon(label);
+        const chip = { skillType: p.skillType, tagKey: p.tagKey };
+        const hasIcon = hasEffectFilterIcon(label, chip);
         return (
           <button
             key={`${p.skillType}-${p.tagKey}`}
@@ -394,7 +405,7 @@ export function SkillSelectedPatternChips({
             aria-label={`Remove ${label}`}
           >
             {hasIcon ? (
-              <EffectFilterSpriteIcon label={label} size={22} />
+              <EffectFilterSpriteIcon label={label} chip={chip} size={22} />
             ) : (
               label
             )}

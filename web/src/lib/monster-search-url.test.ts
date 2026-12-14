@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  buildAbsoluteShareUrl,
   buildAssistResonanceSearchUrl,
   buildSearchParamsFromFilters,
   parseMonsterFiltersFromSearch,
@@ -120,5 +121,108 @@ describe("legacy active CD share links", () => {
     const minOnly = parseSkillFiltersFromSearch("?activeCdMin=6", EMPTY_SKILL_FILTERS);
     assert.equal(minOnly.activeCdMin, 6);
     assert.equal(minOnly.activeCdMax, 6);
+  });
+});
+
+describe("share link origin", () => {
+  const SITE = "https://pad.example.com";
+  const API = "https://api.example.com";
+  // The Android app serves its bundle from this origin; only that device can open it.
+  const APP_ORIGIN = "https://localhost";
+
+  it("links to the page origin in a browser", () => {
+    assert.equal(
+      buildAbsoluteShareUrl("/?activeTags=100", { pageOrigin: SITE, nativeApp: false }),
+      "https://pad.example.com/?activeTags=100"
+    );
+    // A web build that calls a separate API host still links to the site it runs on.
+    assert.equal(
+      buildAbsoluteShareUrl("/", { pageOrigin: SITE, nativeApp: false, apiBase: API }),
+      "https://pad.example.com/"
+    );
+    assert.equal(
+      buildAbsoluteShareUrl("/?q=1", {
+        pageOrigin: "http://localhost:5173",
+        nativeApp: false,
+      }),
+      "http://localhost:5173/?q=1"
+    );
+  });
+
+  it("links to the deployed site from the Android app, never to localhost", () => {
+    assert.equal(
+      buildAbsoluteShareUrl("/?activeTags=100", {
+        pageOrigin: APP_ORIGIN,
+        nativeApp: true,
+        apiBase: `${API}/`,
+      }),
+      "https://api.example.com/?activeTags=100"
+    );
+    // API mounted under a path: the site is still at the origin root.
+    assert.equal(
+      buildAbsoluteShareUrl("/?q=1", {
+        pageOrigin: APP_ORIGIN,
+        nativeApp: true,
+        apiBase: `${API}/v1`,
+      }),
+      "https://api.example.com/?q=1"
+    );
+  });
+
+  it("prefers an explicit share origin in the Android app only", () => {
+    assert.equal(
+      buildAbsoluteShareUrl("/?q=1", {
+        pageOrigin: APP_ORIGIN,
+        nativeApp: true,
+        apiBase: API,
+        shareOrigin: ` ${SITE}/ `,
+      }),
+      "https://pad.example.com/?q=1"
+    );
+    // A browser build keeps linking to the page it runs on (dev, staging).
+    assert.equal(
+      buildAbsoluteShareUrl("/?q=1", {
+        pageOrigin: "http://localhost:5173",
+        nativeApp: false,
+        apiBase: API,
+        shareOrigin: SITE,
+      }),
+      "http://localhost:5173/?q=1"
+    );
+  });
+
+  it("never lets the link path replace the origin", () => {
+    for (const path of ["//evil.example/x", "https://evil.example/x"]) {
+      assert.equal(
+        buildAbsoluteShareUrl(path, {
+          pageOrigin: APP_ORIGIN,
+          nativeApp: true,
+          apiBase: API,
+        }),
+        "https://api.example.com/",
+        path
+      );
+    }
+  });
+
+  it("ignores a share origin or API base that is not an http(s) URL", () => {
+    assert.equal(
+      buildAbsoluteShareUrl("/?q=1", {
+        pageOrigin: APP_ORIGIN,
+        nativeApp: true,
+        apiBase: API,
+        shareOrigin: "not a url",
+      }),
+      "https://api.example.com/?q=1"
+    );
+    assert.equal(
+      buildAbsoluteShareUrl("/?q=1", {
+        pageOrigin: APP_ORIGIN,
+        nativeApp: true,
+        apiBase: "/api",
+        shareOrigin: "javascript:alert(1)",
+      }),
+      "https://localhost/?q=1"
+    );
   });
 });

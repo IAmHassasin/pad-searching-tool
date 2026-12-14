@@ -285,6 +285,51 @@ export function buildShareSearchUrl(
   return q ? `/?${q}` : "/";
 }
 
+/** Origin of an absolute http(s) URL; null for anything else. */
+function httpOrigin(raw: string | undefined): string | null {
+  const text = raw?.trim();
+  if (!text) return null;
+  try {
+    const url = new URL(text);
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.origin
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export type ShareOriginOptions = {
+  /** `window.location.origin` of the running page. */
+  pageOrigin: string;
+  /** True inside the packaged Android app. */
+  nativeApp: boolean;
+  /** `VITE_SHARE_ORIGIN`: public site origin, when it is not the API origin. Android app only. */
+  shareOrigin?: string;
+  /** `VITE_API_BASE`: the deployed server, which also serves the site. */
+  apiBase?: string;
+};
+
+/**
+ * Absolute form of a share link (`relativeUrl` is a root-relative path).
+ * A browser links to the page it is on. The Android app loads its bundle
+ * from a local origin (`https://localhost`) that no other device can open,
+ * so it links to the deployed site: the configured share origin, else the
+ * API server's origin.
+ */
+export function buildAbsoluteShareUrl(
+  relativeUrl: string,
+  { pageOrigin, nativeApp, shareOrigin, apiBase }: ShareOriginOptions
+): string {
+  const deployedOrigin = nativeApp
+    ? (httpOrigin(shareOrigin) ?? httpOrigin(apiBase))
+    : null;
+  const base = new URL(deployedOrigin ?? pageOrigin);
+  const url = new URL(relativeUrl, base);
+  // "//host/…" or a full URL would otherwise swap in another origin.
+  return url.origin === base.origin ? url.toString() : new URL("/", base).toString();
+}
+
 /** Google search for a monster: "パズドラ" + its Japanese name (falls back to the English name). */
 export function buildMonsterGoogleSearchUrl(
   row: Pick<MonsterRecord, "name_jp" | "name_en">

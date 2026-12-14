@@ -6,10 +6,7 @@ import { MonsterTypeSpriteIcon } from "../components/MonsterTypeSpriteIcon";
 import { OrbSpriteIcon } from "../components/OrbSpriteIcon";
 import { SkillEffectSpriteIcon } from "../components/SkillEffectSpriteIcon";
 import { maxAwakeningSkillId } from "../lib/awakening-sprite";
-import {
-  EFFECT_FILTER_ICON_ROW_BY_LABEL,
-  EFFECT_FILTER_STANDALONE_IMAGE_BY_LABEL,
-} from "../lib/effect-filter-sprite";
+import { EFFECT_FILTER_PICKER_LABELS } from "../lib/effect-filter-icons";
 import { MONSTER_ATTRIBUTES } from "../lib/monster-attributes";
 import { MONSTER_TYPES } from "../lib/monster-types";
 import { ORB_SPRITES } from "../lib/orb-sprite";
@@ -25,11 +22,6 @@ const PICKER_KINDS: PickerKind[] = [
   "awakening",
   "skillEffect",
   "type",
-];
-
-const FILTER_EFFECT_LABELS = [
-  ...Object.keys(EFFECT_FILTER_ICON_ROW_BY_LABEL),
-  ...Object.keys(EFFECT_FILTER_STANDALONE_IMAGE_BY_LABEL),
 ];
 
 const AWAKENING_IDS = Array.from(
@@ -63,7 +55,7 @@ function optionsFor(kind: PickerKind): Option[] {
         icon: <OrbSpriteIcon orbId={o.id} size={ICON_SIZE} title={o.label} />,
       }));
     case "filterEffect":
-      return FILTER_EFFECT_LABELS.map((label) => ({
+      return EFFECT_FILTER_PICKER_LABELS.map((label) => ({
         value: label,
         label,
         icon: <EffectFilterSpriteIcon label={label} size={ICON_SIZE} />,

@@ -1,6 +1,6 @@
 import { useRef, type FocusEvent, type MouseEvent } from "react";
 import { EffectFilterSpriteIcon } from "../EffectFilterSpriteIcon";
-import { hasEffectFilterIcon } from "../../lib/effect-filter-sprite";
+import { hasEffectFilterIcon } from "../../lib/effect-filter-icons";
 import {
   applyCooldownInput,
   cooldownFilterHint,
@@ -421,6 +421,13 @@ function FamilyTuning({
           }
         />
       )}
+      {showTurns && family.no_duration_is_permanent === true && (
+        <p
+          className={`text-[var(--color-faint)] ${compact ? "text-[9px]" : "text-[10px]"}`}
+        >
+          No stated duration = permanent: matches any turn range and Loop.
+        </p>
+      )}
       {showTurns && skillType === "active_skill" && (
         <label
           className={`flex cursor-pointer items-center gap-1.5 ${
@@ -497,6 +504,7 @@ export function SelectedEffectTuning({
           const keys = cardFamilies.map((f) => effectRangeKey(f.id, skillType));
           const active = keys.some((k) => effectFilters.ranges[k] != null);
           const label = pattern.label ?? pattern.tagKey;
+          const chip = { skillType, tagKey: pattern.tagKey };
           const clear = () => {
             const ranges = { ...effectFilters.ranges };
             for (const k of keys) delete ranges[k];
@@ -512,8 +520,12 @@ export function SelectedEffectTuning({
               }`}
             >
               <div className="mb-1 flex items-center gap-1.5">
-                {hasEffectFilterIcon(label) && (
-                  <EffectFilterSpriteIcon label={label} size={compact ? 18 : 20} />
+                {hasEffectFilterIcon(label, chip) && (
+                  <EffectFilterSpriteIcon
+                    label={label}
+                    chip={chip}
+                    size={compact ? 18 : 20}
+                  />
                 )}
                 <p
                   className={`min-w-0 flex-1 truncate font-semibold text-[var(--color-fg-strong)] ${

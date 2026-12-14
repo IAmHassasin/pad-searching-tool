@@ -10,7 +10,7 @@
         },
         {
             "example_matched_text": "For 4 turns, 2x ATK for Fire Att.",
-            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+\\.?\\d*)x ATK for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+(?:\\.\\d+)?)x ATK for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 3,
@@ -18,7 +18,7 @@
         },
         {
             "example_matched_text": "Deal 1,000 Fire damage to all enemies",
-            "regex_pattern": "Deal (\\d+,?\\d*) (Fire|Water|Wood|Light|Dark) damage to all enemies",
+            "regex_pattern": "Deal (\\d[\\d,]*) (Fire|Water|Wood|Light|Dark) damage to all enemies",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 14,
@@ -58,7 +58,7 @@
         },
         {
             "example_matched_text": "For 3 turns, 5x ATK for Devil type",
-            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+\\.?\\d*)x ATK for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
+            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+(?:\\.\\d+)?)x ATK for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 3,
@@ -78,7 +78,8 @@
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 10,
-            "tag_name_en": "Stop Time"
+            "tag_name_en": "Stop Time",
+            "text_fallback": true
         },
         {
             "example_matched_text": "Reduce all enemies' remaining HP by 30%",
@@ -106,7 +107,7 @@
         },
         {
             "example_matched_text": "For 3 turns, 1.5x RCV",
-            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+\\.?\\d*)x RCV",
+            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+(?:\\.\\d+)?)x RCV",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 21,
@@ -130,7 +131,7 @@
         },
         {
             "example_matched_text": "Recover 300 HP",
-            "regex_pattern": "Recover (\\d+,?\\d*) HP",
+            "regex_pattern": "Recover (\\d[\\d,]*) HP",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 18,
@@ -138,7 +139,7 @@
         },
         {
             "example_matched_text": "Reduce unable to match orbs effect by 9,999 turns",
-            "regex_pattern": "Reduce unable to match orbs effect by (\\d+,?\\d*) turn(?:s)?",
+            "regex_pattern": "Reduce unable to match orbs effect by (\\d[\\d,]*) turn(?:s)?",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 281,
@@ -158,7 +159,8 @@
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 230,
-            "tag_name_en": "Remove Lock"
+            "tag_name_en": "Remove Lock",
+            "text_fallback": true
         },
         {
             "example_matched_text": "Replace all orbs",
@@ -210,7 +212,7 @@
         },
         {
             "example_matched_text": "Deal 99 fixed damage to an enemy",
-            "regex_pattern": "Deal (\\d+,?\\d*) fixed damage to an an? enemy",
+            "regex_pattern": "Deal (\\d[\\d,]*) fixed damage to an an? enemy",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 60,
@@ -242,7 +244,7 @@
         },
         {
             "example_matched_text": "For 3 turns, 3x ATK for this monster",
-            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+)x ATK for this monster",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK for this monster",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -258,7 +260,7 @@
         },
         {
             "example_matched_text": "Deal 100,000 Fire damage to all Wood Att. enemies",
-            "regex_pattern": "Deal (\\d+,?\\d*) (Fire|Water|Wood|Light|Dark) damage to all (Fire|Water|Wood|Light|Dark) Att\\. enemies",
+            "regex_pattern": "Deal (\\d[\\d,]*) (Fire|Water|Wood|Light|Dark) damage to all (Fire|Water|Wood|Light|Dark) Att\\. enemies",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 24,
@@ -298,7 +300,7 @@
         },
         {
             "example_matched_text": "Deal 3,000x ATK Dark damage to all enemies",
-            "regex_pattern": "Deal (\\d+,?\\d*)x (Fire|Water|Wood|Light|Dark) damage to all enemies",
+            "regex_pattern": "Deal (\\d[\\d,]*)x (Fire|Water|Wood|Light|Dark) damage to all enemies",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 14,
@@ -314,7 +316,7 @@
         },
         {
             "example_matched_text": "For 5 turns, 1.5x orb move time",
-            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+\\.?\\d*)x orb move time",
+            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+(?:\\.\\d+)?)x orb move time",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 80,
@@ -338,7 +340,7 @@
         },
         {
             "example_matched_text": "Deal 9,999 fixed damage to all enemies",
-            "regex_pattern": "Deal (\\d+,?\\d*) fixed damage to all enemies",
+            "regex_pattern": "Deal (\\d[\\d,]*) fixed damage to all enemies",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 60,
@@ -362,15 +364,15 @@
         },
         {
             "example_matched_text": "For 3 turns, this monster's damage cap becomes 9,900,000,000",
-            "regex_pattern": "For (\\d+) turn(?:s)?, this monster's damage cap becomes (\\d+,?\\d*,?\\d*,?\\d*)",
+            "regex_pattern": "this monster's damage cap becomes (\\d[\\d,]*)",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,
             "tag_name_en": "damage_cap_increase_self"
         },
         {
-            "example_matched_text": "For 1 turn, set damage cap of self to 50,000,000,000",
-            "regex_pattern": "For (\\d+) turn(?:s)?, set damage cap of self to (\\d+,?\\d*,?\\d*,?\\d*)",
+            "example_matched_text": "For 6 turns, set damage cap of rightside ally, leftside ally, and self to 20,000,000,000",
+            "regex_pattern": "set damage cap of ([^;]+?) to (\\d[\\d,]*)",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -386,7 +388,7 @@
         },
         {
             "example_matched_text": "For 2 turns, set damage cap of Physical allies to 9,900,000,000",
-            "regex_pattern": "For (\\d+) turn(?:s)?, set damage cap of ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) allies to (\\d+,?\\d*,?\\d*,?\\d*)",
+            "regex_pattern": "set damage cap of (?!self to )([^;]+?) to (\\d[\\d,]*)",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -402,7 +404,7 @@
         },
         {
             "example_matched_text": "Create 6 Heal orbs over non Dark orbs",
-            "regex_pattern": "Create (\\d+) (Fire|Water|Wood|Light|Dark|Heal) orb(?:s)? over non (Fire|Water|Wood|Light|Dark|Heal) orbs",
+            "regex_pattern": "Create (\\d+) ([A-Za-z, ]+?) orbs? over non ([A-Za-z, ]*?) ?orbs",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -426,7 +428,7 @@
         },
         {
             "example_matched_text": "Deal 1,000,000 Water damage to an enemy",
-            "regex_pattern": "Deal (\\d+,?\\d*,?\\d*) (Fire|Water|Wood|Light|Dark) damage to an enemy",
+            "regex_pattern": "Deal (\\d[\\d,]*) (Fire|Water|Wood|Light|Dark) damage to an enemy",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 13,
@@ -442,7 +444,7 @@
         },
         {
             "example_matched_text": "5x ATK for Fire Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 26,
@@ -450,7 +452,7 @@
         },
         {
             "example_matched_text": "Increase orb movement time by 5 seconds",
-            "regex_pattern": "Increase orb movement time by (\\d+\\.?\\d*) seconds",
+            "regex_pattern": "Increase orb movement time by (\\d+(?:\\.\\d+)?) seconds",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 37,
@@ -458,7 +460,7 @@
         },
         {
             "example_matched_text": "0.5x ATK additional damage when matching orbs",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK additional damage when matching orbs",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK additional damage when matching orbs",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 34,
@@ -466,7 +468,7 @@
         },
         {
             "example_matched_text": "0.5x RCV additional heal when matching orbs",
-            "regex_pattern": "(\\d+\\.?\\d*)x RCV additional heal when matching orbs",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x RCV additional heal when matching orbs",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 1,
@@ -506,7 +508,7 @@
         },
         {
             "example_matched_text": "2.5x HP for Physical type",
-            "regex_pattern": "(\\d+\\.?\\d*)x HP for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x HP for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 25,
@@ -514,7 +516,7 @@
         },
         {
             "example_matched_text": "2.5x ATK for Dark Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 26,
@@ -530,7 +532,7 @@
         },
         {
             "example_matched_text": "2.5x RCV for Balanced type",
-            "regex_pattern": "(\\d+\\.?\\d*)x RCV for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x RCV for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 27,
@@ -538,7 +540,7 @@
         },
         {
             "example_matched_text": "1.5x ATK & RCV for Fire Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK & RCV for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK & RCV for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 30,
@@ -546,7 +548,7 @@
         },
         {
             "example_matched_text": "1.5x all stats for Fire Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x all stats for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x all stats for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 31,
@@ -562,7 +564,7 @@
         },
         {
             "example_matched_text": "2x HP for Fire and Light Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x HP for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x HP for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 25,
@@ -642,7 +644,7 @@
         },
         {
             "example_matched_text": "1.5x Rank EXP",
-            "regex_pattern": "(\\d+\\.?\\d*)x Rank EXP",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x Rank EXP",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 170,
@@ -650,7 +652,7 @@
         },
         {
             "example_matched_text": "2.5x Coin Drop rate",
-            "regex_pattern": "(\\d+\\.?\\d*)x Coin Drop rate",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x Coin Drop rate",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 150,
@@ -666,7 +668,7 @@
         },
         {
             "example_matched_text": "2.5x ATK and reduce damage taken by 50% when matching 2+ Fire combos",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK and reduce damage taken by (\\d+)% when matching (\\d+)\\+ (Fire|Water|Wood|Light|Dark|Heal) combos",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK and reduce damage taken by (\\d+)% when matching (\\d+)\\+ (Fire|Water|Wood|Light|Dark|Heal) combos",
             "skill_type": "leader_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -674,7 +676,7 @@
         },
         {
             "example_matched_text": "3x ATK & RCV for Wood Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK & RCV for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK & RCV for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 30,
@@ -682,7 +684,7 @@
         },
         {
             "example_matched_text": "3x all stats for Water and Dark Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x all stats for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x all stats for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 31,
@@ -690,7 +692,7 @@
         },
         {
             "example_matched_text": "10x ATK and 2x RCV for Fire Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK and (\\d+\\.?\\d*)x RCV for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK and (\\d+(?:\\.\\d+)?)x RCV for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 30,
@@ -698,7 +700,7 @@
         },
         {
             "example_matched_text": "3.5x all stats for Balanced type",
-            "regex_pattern": "(\\d+\\.?\\d*)x all stats for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x all stats for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 31,
@@ -706,7 +708,7 @@
         },
         {
             "example_matched_text": "2.5x ATK when matching Fire, Water, and Wood at once",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK when matching ((?:Fire|Water|Wood|Light|Dark|Heal)(?:(?:, and |, | and )(?:Fire|Water|Wood|Light|Dark|Heal))+)(?: at once)?",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK when matching ((?:Fire|Water|Wood|Light|Dark|Heal)(?:(?:, and |, | and )(?:Fire|Water|Wood|Light|Dark|Heal))+)(?: at once)?",
             "skill_type": "leader_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -730,7 +732,7 @@
         },
         {
             "example_matched_text": "2.5x ATK and 1.5x HP for God type and Water Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK and (\\d+\\.?\\d*)x HP for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type and ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK and (\\d+(?:\\.\\d+)?)x HP for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type and ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -738,7 +740,7 @@
         },
         {
             "example_matched_text": "2.5x ATK when above 50% HP",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK when above (\\d+)% HP",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK when above (\\d+)% HP",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 26,
@@ -746,7 +748,7 @@
         },
         {
             "example_matched_text": "2x ATK for Fire and Light Att.",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK for ((?:Fire|Water|Wood|Light|Dark)(?: and (?:Fire|Water|Wood|Light|Dark))*) Att\\.",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 26,
@@ -754,7 +756,7 @@
         },
         {
             "example_matched_text": "3.5x ATK when below 99% HP",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK when below (\\d+)% HP",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK when below (\\d+)% HP",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 26,
@@ -810,7 +812,7 @@
         },
         {
             "example_matched_text": "1.5x all stats for Attacker type",
-            "regex_pattern": "(\\d+\\.?\\d*)x all stats for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x all stats for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 31,
@@ -874,7 +876,7 @@
         },
         {
             "example_matched_text": "10,000 additional true damage when matching 3 or more orbs",
-            "regex_pattern": "(\\d+,?\\d*) additional true damage when matching (\\d+) or more orbs",
+            "regex_pattern": "(\\d[\\d,]*) additional true damage when matching (\\d+) or more orbs",
             "skill_type": "leader_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -882,7 +884,7 @@
         },
         {
             "example_matched_text": "3.5x ATK for Healer type when above 80% HP",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type when above (\\d+)% HP",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK for ((?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine)(?: and (?:God|Devil|Dragon|Physical|Healer|Balanced|Attacker|Machine))*) type when above (\\d+)% HP",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 26,
@@ -954,7 +956,7 @@
         },
         {
             "example_matched_text": "3.5x ATK for Fire Att. when above 80% HP",
-            "regex_pattern": "(\\d+\\.?\\d*)x ATK for (Fire|Water|Wood|Light|Dark) Att\\. when above (\\d+)% HP",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK for (Fire|Water|Wood|Light|Dark) Att\\. when above (\\d+)% HP",
             "skill_type": "leader_skill",
             "status": "existing_tag",
             "tag_id": 26,
@@ -994,7 +996,7 @@
         },
         {
             "example_matched_text": "For 6 turns, 1.5x HP",
-            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+\\.?\\d*)x HP",
+            "regex_pattern": "For (\\d+) turn(?:s)?, (\\d+(?:\\.\\d+)?)x HP",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -1010,7 +1012,7 @@
         },
         {
             "example_matched_text": "Create 1 spinner that changes every 1.0s for 5 turns",
-            "regex_pattern": "Create (\\d+) spinners? that changes every (\\d+\\.?\\d*)s for (\\d+) turns?",
+            "regex_pattern": "Create (\\d+) spinners? that changes every (\\d+(?:\\.\\d+)?)s for (\\d+) turns?",
             "skill_type": "active_skill",
             "status": "new_effect_detected",
             "tag_id": null,
@@ -1058,11 +1060,12 @@
         },
         {
             "example_matched_text": "For 5 turns, change the attribute of rightside ally and leftside ally to Light",
-            "regex_pattern": "change the attribute of .+ to (Fire|Water|Wood|Light|Dark)",
+            "regex_pattern": "change the attribute of (?:(?!\\benem)[^;])+? to (Fire|Water|Wood|Light|Dark)",
             "skill_type": "active_skill",
             "status": "existing_tag",
             "tag_id": 100,
-            "tag_name_en": "Change Attribute"
+            "tag_name_en": "Change Attribute",
+            "text_fallback": true
         },
         {
             "example_matched_text": "For 1 turn, increase combo count by 5",
@@ -1079,6 +1082,167 @@
             "status": "new_effect_detected",
             "tag_id": null,
             "tag_name_en": "skill_bind"
+        },
+        {
+            "example_matched_text": "For 6 turns, 2x ATK for rightside ally, leftside ally, and self",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK for [a-z, ]*?\\bself\\b",
+            "skill_type": "active_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "enhanced_attack_self"
+        },
+        {
+            "example_matched_text": "For 3 turns, create 1 spinner restricted to Fire, Water, and Wood orbs",
+            "regex_pattern": "\\bspinners?\\b",
+            "skill_type": "active_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "create_spinner"
+        },
+        {
+            "example_matched_text": "For 4 turns, 3x ATK for all monsters",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK(?: & RCV)? for (?!(?:this monster|self)\\b(?!,| and))",
+            "skill_type": "active_skill",
+            "status": "existing_tag",
+            "tag_id": 3,
+            "tag_name_en": "Enhanced Attack",
+            "text_fallback": true
+        },
+        {
+            "example_matched_text": "For 1 turn, increase ATK by 30% for each Enhanced Combos awakening on the team",
+            "regex_pattern": "increase ATK(?: & RCV)? by (\\d+)% for each",
+            "skill_type": "active_skill",
+            "status": "existing_tag",
+            "tag_id": 3,
+            "tag_name_en": "Enhanced Attack",
+            "text_fallback": true
+        },
+        {
+            "example_matched_text": "[2 turns after activation] For 5 turns, 3x RCV",
+            "regex_pattern": "(?<![\\d.+])(?!0(?:\\.\\d+)?x|1x)(\\d+(?:\\.\\d+)?)x RCV(?! as)",
+            "skill_type": "active_skill",
+            "status": "existing_tag",
+            "tag_id": 21,
+            "tag_name_en": "Enhanced Heal",
+            "text_fallback": true
+        },
+        {
+            "example_matched_text": "For 1 turn, +0.3x RCV for each Fire card in team",
+            "regex_pattern": "\\+(\\d+(?:\\.\\d+)?)x (?:ATK & )?RCV for each",
+            "skill_type": "active_skill",
+            "status": "existing_tag",
+            "tag_id": 21,
+            "tag_name_en": "Enhanced Heal",
+            "text_fallback": true
+        },
+        {
+            "example_matched_text": "[2 turns after activation] For 2 turns, bypass void damage shield effects",
+            "regex_pattern": "bypass void damage shield",
+            "skill_type": "active_skill",
+            "status": "existing_tag",
+            "tag_id": 282,
+            "tag_name_en": "Pierce Damage Void",
+            "text_fallback": true
+        },
+        {
+            "example_matched_text": "[1 turn after activation] For 1 turn, reduce damage taken by 75%",
+            "regex_pattern": "reduce damage taken by (?!100%)(\\d+)%",
+            "skill_type": "active_skill",
+            "status": "existing_tag",
+            "tag_id": 11,
+            "tag_name_en": "Reduce Damage",
+            "text_fallback": true
+        },
+        {
+            "example_matched_text": "[8 turns after activation] For 3 turns, reduce damage taken by 100%",
+            "regex_pattern": "reduce damage taken by 100%",
+            "skill_type": "active_skill",
+            "status": "existing_tag",
+            "tag_id": 12,
+            "tag_name_en": "Void Damage",
+            "text_fallback": true
+        },
+        {
+            "example_matched_text": "Swap team leader with the sub in the 4th position",
+            "regex_pattern": "Swap team leader with the sub",
+            "skill_type": "active_skill",
+            "status": "existing_tag",
+            "tag_id": 22,
+            "tag_name_en": "The Switch",
+            "text_fallback": true
+        },
+        {
+            "example_matched_text": "Change all orbs to Fire, Water, Wood, Light, Dark, and Heal Orbs",
+            "regex_pattern": "Change all orbs to [^;]+? orbs",
+            "skill_type": "active_skill",
+            "status": "existing_tag",
+            "tag_id": 39,
+            "tag_name_en": "All Orbs Convert",
+            "text_fallback": true
+        },
+        {
+            "example_matched_text": "1,000,000 additional true damage when matching 6 or more Wood orbs",
+            "regex_pattern": "(\\d[\\d,]*) additional true damage",
+            "skill_type": "leader_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "additional_true_damage"
+        },
+        {
+            "example_matched_text": "2.5x ATK and reduce damage taken by 50% when matching Dark and Fire",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK(?: & RCV| and [^;]*?)? when matching ((?:Fire|Water|Wood|Light|Dark|Heal)(?:(?:, and |, | and )(?:Fire|Water|Wood|Light|Dark|Heal))+)",
+            "skill_type": "leader_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "enhanced_atk_multi_attribute_match"
+        },
+        {
+            "example_matched_text": "20x ATK and reduce damage taken by 50% when 5 or more combos",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK and reduce damage taken by (\\d+)% when (?:(\\d+) or more combos|matching (\\d+)\\+? [A-Za-z ]+? combos)",
+            "skill_type": "leader_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "enhanced_atk_combo_reduce_damage"
+        },
+        {
+            "example_matched_text": "Reduce damage taken by 50% when matching 2+ Heal combos",
+            "regex_pattern": "Reduce damage taken by (\\d+)% when matching (\\d+)\\+? [A-Za-z ]+? combos",
+            "skill_type": "leader_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "reduce_damage_combo_condition"
+        },
+        {
+            "example_matched_text": "8x ATK and reduce damage taken by 50% when matching 6 or more connected Fire or Water orbs",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK(?: & RCV)?(?:(?: and|,) (?:(?!reduce damage)[^;])*?)?(?: and|,) reduce damage taken by (\\d+)%[^;]*? connected [^;]*?orbs",
+            "skill_type": "leader_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "enhanced_atk_connected_orbs_reduce_damage"
+        },
+        {
+            "example_matched_text": "4x ATK for each match of exactly 5 connected Dark orbs",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK(?: & RCV| and (?:(?!reduce damage)[^;])*?|, (?:(?!reduce damage)[^;])*?)? (?:when matching (\\d+) or more|for each match of exactly (\\d+)) connected [^;]*?orbs",
+            "skill_type": "leader_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "enhanced_atk_connected_orbs"
+        },
+        {
+            "example_matched_text": "4x ATK for Wood Att. on the turn a skill is used",
+            "regex_pattern": "(\\d+(?:\\.\\d+)?)x ATK(?: & RCV| and (\\d+(?:\\.\\d+)?)x RCV)?(?: for [^;]*?)? on the turn a skill is used",
+            "skill_type": "leader_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "enhanced_atk_skill_use"
+        },
+        {
+            "example_matched_text": "For 1 turn, change all enemies to Wood Att.",
+            "regex_pattern": "change all enemies to (Fire|Water|Wood|Light|Dark) Att\\.",
+            "skill_type": "active_skill",
+            "status": "new_effect_detected",
+            "tag_id": null,
+            "tag_name_en": "enemy_attribute_change"
         }
     ]
 }

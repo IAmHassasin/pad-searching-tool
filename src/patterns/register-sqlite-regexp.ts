@@ -99,8 +99,10 @@ export function effectClauseTurns(
  * True when any occurrence of `pattern` in `value` yields a captured number
  * inside [min, max] and its clause duration inside [turnMin, turnMax]. NULL
  * bounds are unbounded; group 0 skips the value check (presence-only
- * matcher). Used by the effect-value search (shield %, xN HP, charge turns,
- * …) — the boolean `regexp()` below can only say "this effect exists".
+ * matcher). With `permanent` set, a clause that states no duration lasts
+ * until replaced, so it passes every turn range and the loop check. Used by
+ * the effect-value search (shield %, xN HP, charge turns, …) — the boolean
+ * `regexp()` below can only say "this effect exists".
  */
 function effectMatchCore(
   pattern: unknown,
@@ -110,6 +112,7 @@ function effectMatchCore(
   max: unknown,
   turnMin: unknown,
   turnMax: unknown,
+  permanent: unknown,
   requireLoop: boolean,
   loopCooldown: unknown,
   loopCharges: unknown,
@@ -127,6 +130,7 @@ function effectMatchCore(
   const turnMinNum = toBound(turnMin);
   const turnMaxNum = toBound(turnMax);
   const checkTurns = turnMinNum != null || turnMaxNum != null;
+  const noDurationIsPermanent = Number(permanent) === 1;
   const text = String(value);
 
   re.lastIndex = 0;
@@ -140,10 +144,13 @@ function effectMatchCore(
     }
     if (ok && (checkTurns || requireLoop)) {
       const turns = effectClauseTurns(text, m.index, m.index + m[0].length);
-      if (checkTurns) {
+      const lastsForever = turns == null && noDurationIsPermanent;
+      if (checkTurns && !lastsForever) {
         ok = turns != null && inBounds(turns, turnMinNum, turnMaxNum);
       }
-      if (ok && requireLoop) {
+      if (ok && requireLoop && lastsForever) {
+        ok = loopCopyCount(loopCopies) != null;
+      } else if (ok && requireLoop) {
         const stageCd = stageCooldownAt(
           text,
           m.index,
@@ -167,7 +174,8 @@ export function effectMatch(
   min: unknown,
   max: unknown,
   turnMin: unknown,
-  turnMax: unknown
+  turnMax: unknown,
+  permanent: unknown = 0
 ): 0 | 1 {
   return effectMatchCore(
     pattern,
@@ -177,6 +185,7 @@ export function effectMatch(
     max,
     turnMin,
     turnMax,
+    permanent,
     false,
     null,
     null,
@@ -203,7 +212,8 @@ export function effectLoopMatch(
   cooldown: unknown,
   chargesPerTurn: unknown,
   stageCooldowns: unknown,
-  copies: unknown = 1
+  copies: unknown = 1,
+  permanent: unknown = 0
 ): 0 | 1 {
   return effectMatchCore(
     pattern,
@@ -213,6 +223,7 @@ export function effectLoopMatch(
     max,
     turnMin,
     turnMax,
+    permanent,
     true,
     cooldown,
     chargesPerTurn,
@@ -223,8 +234,30 @@ export function effectLoopMatch(
 
 /**
  * SQLite counts arguments from `function.length`, which skips defaulted
- * parameters, so the loop function lists every argument itself.
+ * parameters, so the SQL functions list every argument themselves.
  */
+function effectMatchSql(
+  pattern: unknown,
+  groupIndex: unknown,
+  value: unknown,
+  min: unknown,
+  max: unknown,
+  turnMin: unknown,
+  turnMax: unknown,
+  permanent: unknown
+): 0 | 1 {
+  return effectMatch(
+    pattern,
+    groupIndex,
+    value,
+    min,
+    max,
+    turnMin,
+    turnMax,
+    permanent
+  );
+}
+
 function effectLoopSql(
   pattern: unknown,
   groupIndex: unknown,
@@ -236,7 +269,8 @@ function effectLoopSql(
   cooldown: unknown,
   chargesPerTurn: unknown,
   stageCooldowns: unknown,
-  copies: unknown
+  copies: unknown,
+  permanent: unknown
 ): 0 | 1 {
   return effectLoopMatch(
     pattern,
@@ -249,7 +283,8 @@ function effectLoopSql(
     cooldown,
     chargesPerTurn,
     stageCooldowns,
-    copies
+    copies,
+    permanent
   );
 }
 
@@ -286,7 +321,7 @@ export function registerSqliteRegexp(db: Database.Database): void {
     effectValueInRange
   );
 
-  db.function("effect_match", { deterministic: true }, effectMatch);
+  db.function("effect_match", { deterministic: true }, effectMatchSql);
   db.function("effect_loop", { deterministic: true }, effectLoopSql);
 
   db.function("skill_glob", { deterministic: true }, skillGlobMatch);

@@ -235,6 +235,8 @@ export type EffectFamilyDef = {
   supports_value?: boolean;
   /** True when the effect has a "For N turns," duration (by-turn input). */
   supports_turns?: boolean;
+  /** A clause with no stated duration is permanent and passes every turn range. */
+  no_duration_is_permanent?: boolean;
   /** Effect chips (tag keys per skill type) this family tunes. */
   tags?: Partial<Record<SelectedPatternTag["skillType"], string[]>>;
   /** Measured against the current DB snapshot — shown as an input hint. */

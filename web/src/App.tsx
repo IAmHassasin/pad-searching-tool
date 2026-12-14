@@ -38,7 +38,9 @@ import {
   filterRowsByQuickFilter,
   type ResultQuickFilter,
 } from "./lib/result-quick-filter";
+import { isNativeApp } from "./lib/app-update/platform";
 import {
+  buildAbsoluteShareUrl,
   buildShareSearchUrl,
   parseAdvancedEffectFiltersFromSearch,
   parseMonsterFiltersFromSearch,
@@ -239,7 +241,12 @@ export default function App() {
       skillFilters,
       advancedEffectFilters
     );
-    const absoluteUrl = new URL(relativeUrl, window.location.origin).toString();
+    const absoluteUrl = buildAbsoluteShareUrl(relativeUrl, {
+      pageOrigin: window.location.origin,
+      nativeApp: isNativeApp(),
+      shareOrigin: import.meta.env.VITE_SHARE_ORIGIN,
+      apiBase: import.meta.env.VITE_API_BASE,
+    });
     try {
       if (navigator.share) {
         await navigator.share({
